@@ -1,0 +1,211 @@
+{
+  "config": {
+    "nome": "CowTalk News",
+    "slogan": "Notícias diárias da pecuária leiteira",
+    "descricao": "Notícias diárias sobre o leite: mercado, produção, sanidade, gestão e as conversas do CowTalk Podcast.",
+    "sobre": "O **CowTalk News** é o portal de notícias do CowTalk Podcast, o podcast de quem vive e faz a pecuária leiteira.\n\nTodo dia a gente reúne o que importa para quem tira leite: preço ao produtor, mercado, políticas do setor, gestão, sanidade, genética e tecnologia. E leva para o texto as melhores conversas do estúdio, com produtores, técnicos e pesquisadores.\n\n## Como trabalhamos\n\nAs notícias de mercado citam sempre a fonte original, com link. As matérias dos episódios são escritas a partir do que os convidados disseram no CowTalk.\n\n## Fale com a gente\n\nTem uma pauta, uma correção ou quer ser convidado do podcast? Chame no [Instagram do CowTalk](https://instagram.com/cowtalk.podcast).",
+    "logo_url": "img/logo-cowtalk.png",
+    "cor": "#D9A85C",
+    "instagram": "https://instagram.com/cowtalk.podcast",
+    "youtube": "",
+    "spotify": "https://open.spotify.com/show/3fWZLLGEmvs9W7KbwTJUmw",
+    "whatsapp": "",
+    "email": "",
+    "rodape": "CowTalk News é o portal de notícias do CowTalk Podcast. Notícias diárias para quem vive e faz a pecuária leiteira.",
+    "indicadores": [
+      {
+        "rotulo": "Leite ao produtor · Média Brasil",
+        "valor": "R$ 2,62/L",
+        "variacao": "5,3% no mês",
+        "tendencia": "baixa",
+        "fonte": "Cepea · out/26 (real)"
+      },
+      {
+        "rotulo": "Leite spot · São Paulo",
+        "valor": "R$ 2,80/L",
+        "variacao": "17,6% desde julho",
+        "tendencia": "baixa",
+        "fonte": "Média mensal · out/26"
+      },
+      {
+        "rotulo": "Importação de lácteos",
+        "valor": "268,7 mi L",
+        "variacao": "7,65% no mês",
+        "tendencia": "alta",
+        "fonte": "Secex · out/26"
+      },
+      {
+        "rotulo": "Captação (ICAP-L)",
+        "valor": "-0,04%",
+        "variacao": "estável",
+        "tendencia": "estavel",
+        "fonte": "Cepea · out/26"
+      }
+    ]
+  },
+  "categorias": [
+    {
+      "slug": "mercado",
+      "nome": "Mercado",
+      "ordem": 0
+    },
+    {
+      "slug": "gestao",
+      "nome": "Gestão",
+      "ordem": 1
+    },
+    {
+      "slug": "sanidade",
+      "nome": "Sanidade",
+      "ordem": 2
+    },
+    {
+      "slug": "tecnologia",
+      "nome": "Tecnologia",
+      "ordem": 3
+    },
+    {
+      "slug": "politica",
+      "nome": "Política",
+      "ordem": 4
+    },
+    {
+      "slug": "genetica",
+      "nome": "Genética",
+      "ordem": 5
+    }
+  ],
+  "posts": [
+    {
+      "slug": "preco-do-leite-ao-produtor-cai-em-outubro-cepea",
+      "titulo": "Preço do leite ao produtor recua pelo segundo mês e fica em R$ 2,62 por litro",
+      "resumo": "Média Brasil do Cepea caiu 5,3% em outubro, descontada a inflação. Oferta maior, consumo fraco e importados pressionam; mercado só espera reação entre março e abril de 2027.",
+      "categoria": "mercado",
+      "tipo": "noticia",
+      "destaque": true,
+      "imagem_url": "img/posts/capa-preco-leite.webp",
+      "imagem_alt": "Arte com o valor de R$ 2,62 por litro em dourado sobre fundo preto",
+      "imagem_credito": "Arte: CowTalk News",
+      "fonte_nome": "Cepea/Esalq-USP, via Portal do Agronegócio",
+      "fonte_url": "https://www.portaldoagronegocio.com.br/pecuaria/bovinos-leite/noticias/preco-do-leite-ao-produtor-cai-5-3-em-outubro-e-fica-em-r-2-62-por-litro-aponta-cepea",
+      "publicado_em": "2026-12-13T00:45:00-03:00",
+      "conteudo": "O leite pago ao produtor voltou a cair. Segundo o **Cepea (Esalq/USP)**, a Média Brasil de outubro de 2026 ficou em **R$ 2,6227 por litro**, uma queda de **5,28%** em relação a setembro, já descontada a inflação. Foi o segundo mês seguido de recuo.\n\nEm valores nominais, o tombo é maior: entre agosto, quando o preço chegou a R$ 2,8869, o maior do ano, e outubro, a queda soma **9,15%**. Mesmo assim, o produtor ainda recebe cerca de **9% a mais** do que em outubro de 2025, em termos reais.\n\n## Por que o preço caiu\n\nPara o Cepea, a explicação está no velho descompasso entre oferta e procura. Tem leite sobrando no mercado, o consumo está fraco e os lácteos importados competem pelo mesmo espaço na gôndola. O resultado aparece também no atacado paulista, onde o leite UHT recuou 4,48% no mês, a muçarela 2,35% e o leite em pó 1,30%.\n\nNo leite spot, negociado entre as indústrias, a queda desde julho passou de 17% em Minas Gerais e em São Paulo e chegou perto de 20% em Goiás.\n\n## Custo não acompanha\n\nDo outro lado da conta, o Custo Operacional Efetivo da atividade subiu 0,94% em outubro, puxado por concentrados e pelas operações mecanizadas, que dependem do diesel. Ou seja: a margem aperta pelos dois lados.\n\n## O que esperar\n\nAgentes de mercado ouvidos no levantamento esperam oferta suficiente no curto prazo. A recuperação do preço no campo só deve vir no **segundo bimestre de 2027**, entre março e abril.\n\nEm momento de margem apertada, quem conhece o próprio custo por litro decide melhor.\n\nO dado de novembro sai no início de dezembro e o de dezembro, no começo de janeiro. O CowTalk News acompanha."
+    },
+    {
+      "slug": "importacoes-de-lacteos-dobram-no-inicio-de-dezembro",
+      "titulo": "Importações de leite mais que dobram no início de dezembro; queijo sobe 94,9%",
+      "resumo": "Nos quatro primeiros dias úteis do mês, o Brasil comprou em média 1,5 mil toneladas por dia de leite e derivados, contra 707 toneladas em dezembro de 2025, segundo a Secex.",
+      "categoria": "mercado",
+      "tipo": "noticia",
+      "destaque": false,
+      "imagem_url": "img/posts/capa-importacoes.webp",
+      "imagem_alt": "Arte com o número mais 112,9 por cento em dourado sobre fundo preto",
+      "imagem_credito": "Arte: CowTalk News",
+      "fonte_nome": "Secex, via NX1 e Portal do Agronegócio",
+      "fonte_url": "https://nx1.com.br/2026/12/09/importacoes-de-leite-e-derivados-mais-que-dobram-no-inicio-de-dezembro-e-compras-de-queijo-sobem-949/",
+      "publicado_em": "2026-12-12T17:30:00-03:00",
+      "conteudo": "As compras de lácteos do exterior começaram dezembro em ritmo forte. Os dados da **Secex**, divulgados em 7 de dezembro, mostram que nos quatro primeiros dias úteis do mês o Brasil importou cerca de **6 mil toneladas** de leite, creme de leite e outros laticínios (sem contar manteiga e queijo).\n\nIsso dá uma média de **1,5 mil toneladas por dia**, contra **707 toneladas por dia** em dezembro de 2025: uma alta de **112,9%** no volume diário.\n\n## Queijo também acelera\n\nNos queijos e na coalhada, a média diária chegou a **313 toneladas**, alta de **94,9%**. O preço médio pago lá fora subiu 9,2%, para US$ 5.211,77 por tonelada.\n\nNo leite e derivados, o preço médio de importação ficou em US$ 3.725,64 por tonelada, 7,2% acima do ano passado. Com mais volume e preço maior, o gasto diário saltou de US$ 2,46 milhões para **US$ 5,61 milhões**.\n\n## Um retrato ainda parcial\n\nO número é preliminar: compara só quatro dias úteis com a média de dezembro inteiro do ano passado. Os próximos balanços semanais vão mostrar se o ritmo se mantém. Mas ele confirma a tendência de novembro e ajuda a explicar a pressão sobre o preço pago ao produtor, que o Cepea já vinha apontando.\n\nPara quem produz, a leitura é direta: enquanto o importado chegar barato e em volume, a margem dentro da porteira vai depender ainda mais de eficiência e de custo bem controlado."
+    },
+    {
+      "slug": "pl-preco-minimo-do-leite-avanca-na-camara",
+      "titulo": "Projeto do preço mínimo do leite avança na Câmara, agora sem valor fixo",
+      "resumo": "Comissão de Agricultura aprovou o PL 913/2026. O texto troca o piso de R$ 2,50 por litro por um preço de referência calculado a partir do custo de produção, com Embrapa e Conab.",
+      "categoria": "politica",
+      "tipo": "noticia",
+      "destaque": true,
+      "imagem_url": "img/posts/capa-preco-minimo.webp",
+      "imagem_alt": "Arte com o texto PL 913/2026 em dourado sobre fundo preto",
+      "imagem_credito": "Arte: CowTalk News",
+      "fonte_nome": "Folha Agrícola, com informações do ND Mais e MilkPoint",
+      "fonte_url": "https://folhaagricola.com.br/2026/12/11/preco-minimo-do-leite-projeto-de-lei-avanca-na-camara-com-novos-criterios-tecnicos/",
+      "publicado_em": "2026-12-12T11:00:00-03:00",
+      "conteudo": "O **Projeto de Lei 913/2026**, que cria um preço mínimo para o leite, deu mais um passo em Brasília. A **Comissão de Agricultura, Pecuária, Abastecimento e Desenvolvimento Rural** da Câmara aprovou parecer favorável à proposta.\n\nA principal mudança está no jeito de calcular o piso. A versão original previa um valor fixo de **R$ 2,50 por litro**. O substitutivo tira esse número e cria um **preço de referência ligado ao custo de produção**, definido com critérios técnicos e com participação de órgãos como a **Embrapa** e a **Conab**.\n\n## O que muda no texto\n\n- O projeto altera a lei que garante preços mínimos para produtos agropecuários.\n- O preço de referência do leite passa a considerar o custo de produzir.\n- Estados e regiões podem ter valores próprios, desde que respeitem o mínimo nacional.\n\n## Próximos passos\n\nA proposta segue agora para a **Comissão de Constituição e Justiça e de Cidadania (CCJC)**. Como a tramitação é conclusiva nas comissões, se for aprovada ali e não houver recurso ao plenário, vai direto para o **Senado**. Só depois de passar pelo Congresso e ser sancionada é que os novos parâmetros valem.\n\nAinda não há metodologia definida para o cálculo. É esse detalhe, e não o número, que vai dizer se o preço mínimo protege de fato a margem do produtor.\n\nO tema chega num momento sensível: o preço ao produtor caiu pelo segundo mês seguido em outubro, segundo o Cepea, enquanto as importações de lácteos crescem."
+    },
+    {
+      "slug": "laticinios-valorizam-qualidade-pagamento-por-solidos",
+      "titulo": "Para 3 em cada 4 laticínios, qualidade do leite já pesa mais que volume",
+      "resumo": "Levantamento do Cepea com 33 laticínios e cooperativas mostra 75,8% priorizando qualidade na compra. Tirolez testa pagamento por sólidos em Santa Catarina.",
+      "categoria": "mercado",
+      "tipo": "noticia",
+      "destaque": false,
+      "imagem_url": "img/posts/capa-qualidade.webp",
+      "imagem_alt": "Arte com o número 75,8 por cento em dourado sobre fundo preto",
+      "imagem_credito": "Arte: CowTalk News",
+      "fonte_nome": "Cepea e Tirolez, via Portal do Agronegócio",
+      "fonte_url": "https://www.portaldoagronegocio.com.br/gestao-rural/precos-agropecuarios/noticias/preco-do-leite-ao-produtor-cai-9-15-em-dois-meses-e-chega-a-r-2-62-por-litro",
+      "publicado_em": "2026-12-11T15:00:00-03:00",
+      "conteudo": "Na hora de comprar leite, a indústria está olhando cada vez mais para o que vem dentro do tanque. Um levantamento do **Cepea (Esalq/USP)**, apresentado pela pesquisadora **Natália Grigol**, ouviu representantes de **33 laticínios e cooperativas**, responsáveis por cerca de um quarto do leite industrializado no país.\n\nDesses, **75,8%** concordaram, em algum grau, que a **qualidade do leite é mais importante que a escala diária de produção** na decisão de compra.\n\n## Pagamento por sólidos\n\nA mudança já aparece na prática. Em 2 de dezembro, a **Tirolez** anunciou avanços num modelo de pagamento por **sólidos do leite**, como proteína, caseína e gordura. A validação começa pela unidade de **Caxambu do Sul (SC)**.\n\nSegundo a empresa, medir os componentes ajuda a enxergar perdas no processamento, e a ideia é dar ferramentas para o produtor melhorar. Os valores de bonificação ainda não foram definidos.\n\n## O que isso quer dizer na fazenda\n\nEm um ano de preço em queda, a bonificação por qualidade pode fazer diferença no fim do mês. Genética, nutrição e manejo de ordenha que aumentam sólidos e reduzem CCS e CPP deixam de ser só boa prática e passam a ser receita.\n\nNo CowTalk, o vice-presidente da Castrolanda, Armando Carvalho, contou que foi exatamente olhando o mapa de qualidade do próprio leite que ele achou dinheiro parado na fazenda."
+    },
+    {
+      "slug": "ms-preco-do-leite-sobe-27-mas-captacao-cai",
+      "titulo": "Em Mato Grosso do Sul, leite vale 27,5% mais, mas a captação encolhe",
+      "resumo": "Produtor sul-mato-grossense recebeu em média R$ 3,06 por litro em setembro, segundo a Famasul. Ainda assim, o leite inspecionado no estado caiu 4,5% de janeiro a setembro.",
+      "categoria": "mercado",
+      "tipo": "noticia",
+      "destaque": false,
+      "imagem_url": "img/posts/capa-ms.webp",
+      "imagem_alt": "Arte com o número mais 27,5 por cento em dourado sobre fundo preto",
+      "imagem_credito": "Arte: CowTalk News",
+      "fonte_nome": "Famasul e Acrissul, via eDairy News",
+      "fonte_url": "https://br.edairynews.com/leite-volta-a-ganhar-protagonismo-no-campo",
+      "publicado_em": "2026-12-10T10:00:00-03:00",
+      "conteudo": "Mato Grosso do Sul vive um paradoxo no leite. O preço pago ao produtor subiu forte em um ano, mas o volume entregue às indústrias caiu.\n\nSegundo boletim técnico da **Famasul**, o litro foi pago em média a **R$ 3,0576** em setembro de 2026, alta nominal de **27,5%** sobre setembro de 2025. Na comparação com agosto, houve leve queda de 0,65%.\n\n## Menos leite inspecionado\n\nMesmo com preço melhor, a captação de leite inspecionado no estado somou **123,1 milhões de litros** de janeiro a setembro, **4,5% a menos** que no mesmo período do ano passado.\n\nNo cenário nacional, o pano de fundo também pesa: nos nove primeiros meses de 2026, as importações brasileiras de lácteos subiram **20,3%**, para 208,9 mil toneladas, enquanto as exportações caíram 7,5%.\n\n## Quem está crescendo\n\nA reportagem original, com informações da **Acrissul**, ouviu produtores que apostam em genética, alimentação e manejo para aproveitar o momento. O estado também tem programas de apoio à atividade, como o Pró-Leite e o Extra-Leite, este com incentivo ligado à qualidade do leite.\n\nA lição se repete de região para região: preço bom ajuda, mas só fica na atividade quem transforma preço em margem."
+    },
+    {
+      "slug": "mauricio-frankanna-garimpar-pessoas-medir-tudo",
+      "titulo": "“Garimpar pessoas é igual procurar ouro”: as lições de Maurício, da Fazenda Frank'Anna",
+      "resumo": "No episódio 13 do CowTalk, o veterinário que começou com 150 novilhas argentinas em 1990 fala de equipe, genética, sucessão e de como olhar o preço antes de investir.",
+      "categoria": "gestao",
+      "tipo": "episodio",
+      "destaque": true,
+      "imagem_url": "img/posts/ep-mauricio.webp",
+      "imagem_alt": "Maurício, da Fazenda Frank'Anna, sorri durante a gravação do CowTalk",
+      "imagem_credito": "Foto: CowTalk Podcast",
+      "episodio_url": "https://open.spotify.com/show/3fWZLLGEmvs9W7KbwTJUmw",
+      "publicado_em": "2026-12-13T00:30:00-03:00",
+      "conteudo": "Maurício nasceu em fazenda, em Carambeí (PR). Aos 13 anos já tosquiava touros para exposição e, aos 15, tirava leite de madrugada antes de pegar o ônibus para a escola em Ponta Grossa. Formou-se em Medicina Veterinária na Federal do Paraná há 40 anos e, em 1990, começou a **Fazenda Frank'Anna** com a importação de **150 novilhas da Argentina**, porque no Brasil todo mundo estava crescendo e faltava gado.\n\nNo episódio 13 do CowTalk, *Com trabalho, propósito e amor pelo leite, tudo é possível*, ele contou como a fazenda saiu daquele primeiro confinamento de 160 lugares e passou da marca de **50 mil litros**.\n\n## Gente antes de vaca\n\n> Garimpar pessoas é igual procurar ouro.\n\nPara Maurício, o melhor funcionário é o que tem ambição boa: quer crescer, quer ser melhor. Esse cresce junto com a fazenda e, mesmo que um dia saia, vira parceiro. Ele lembra que o negócio não é só do dono, porque as famílias da equipe dependem dele também. Um dos colaboradores está com ele há **35 anos** e viu onde foi gasto cada saco de cimento.\n\nO segredo, diz, é agir como técnico de futebol: colocar cada pessoa na posição em que ela rende mais.\n\n## Genética explica a diferença\n\nDuas novilhas da mesma época, com a mesma comida e o mesmo manejo. Uma fecha a lactação com **18 mil quilos** em 305 dias, a outra com **12 mil**. A diferença de 50% só tem uma explicação, segundo ele: genética. Por isso a fazenda trabalha forte com FIV, usando os 15% a 25% melhores animais do rebanho para acelerar o ganho genético.\n\n## A regra antes de investir\n\nQuando o leite está bom, todo mundo quer investir. É aí que mora o risco. A orientação de Maurício é não olhar só o momento: pegar a **média de preço dos últimos 10 anos** e considerar aquilo como base da conta, sabendo dosar o entusiasmo da fase boa.\n\nEle também explicou por que a fazenda aposta em robôs: dá para crescer de forma modular, um equipamento de cada vez. O grande desafio, admite, ainda é o financeiro.\n\n## Sucessão em andamento\n\nA Frank'Anna está em fase de sucessão. As filhas já fazem a gestão do negócio, a equipe tem um responsável próprio e Maurício diz que hoje mexe muito mais com gente e com a estratégia do que com vaca.\n\nO episódio completo está no Spotify do CowTalk."
+    },
+    {
+      "slug": "armando-carvalho-castrolanda-so-os-eficientes-ficam",
+      "titulo": "“Só os eficientes vão ficar”: Armando Carvalho e o futuro do leite nos Campos Gerais",
+      "resumo": "Vice-presidente da Castrolanda, que chegou a 75 mil litros por dia, falou no CowTalk sobre crise de preço, equipe, qualidade do leite e o Parque Tecnológico da Agroleite.",
+      "categoria": "gestao",
+      "tipo": "episodio",
+      "destaque": false,
+      "imagem_url": "img/posts/ep-armando.webp",
+      "imagem_alt": "Armando Carvalho gesticula durante entrevista no estúdio do CowTalk na Agroleite",
+      "imagem_credito": "Foto: CowTalk Podcast",
+      "episodio_url": "https://open.spotify.com/show/3fWZLLGEmvs9W7KbwTJUmw",
+      "publicado_em": "2026-12-12T07:00:00-03:00",
+      "conteudo": "Armando Carvalho entregou o primeiro latão de leite em **14 de agosto de 1998**. Hoje é vice-presidente da **Castrolanda**, preside o Parque Tecnológico de Castro e, na semana da gravação, sua operação tinha acabado de chegar a **75 mil litros por dia**.\n\nO CowTalk conversou com ele no estúdio montado na **Agroleite**, numa gravação feita com a Cowmed.\n\n## No aperto, a fazenda fica melhor\n\n> Nesses momentos de aperto você fica mais eficiente.\n\nQuando o preço está bom, explica Armando, a gente fica tolerante e o desperdício passa despercebido. Quando aperta, a fazenda corta o que era pouco eficiente e o que era perfumaria. E, quando o mercado melhora, ela está pronta para ganhar mais.\n\nPara ele, o problema de muita gente não é o preço do leite, é não saber o próprio custo. Tem produtor que reclama com o leite a R$ 3,00 e tem quem ganhe dinheiro com R$ 2,50, porque sabe quanto gasta para produzir cada litro.\n\n## Rotatividade custa caro\n\nMão de obra representa algo como 10% a 12% do custo da fazenda, mas consome perto de **70% da energia de gestão**, nas contas dele. E leiteria é processo: cada saída abre um buraco que a produção paga.\n\nPor isso a receita é cuidar de quem já está lá, com ambiente saudável, boa remuneração e jornada bacana. A fazenda tem até uma consultora que faz pesquisa de clima com a equipe a cada dez dias, mais ou menos.\n\n## Escala ajuda, eficiência decide\n\nArmando acredita que muita gente vai sair da atividade, como acontece no mundo inteiro. Mas o fator determinante, diz, não é o tamanho: **só os eficientes vão ficar, independente da escala**.\n\nFoi olhando o mapa de qualidade do próprio leite, lá por 2010, que ele descobriu dinheiro parado na fazenda e passou a buscar a remuneração máxima por qualidade.\n\n## O Parque Tecnológico\n\nA visão da Castrolanda é que a Agroleite deixe de ser uma semana por ano e vire um hub de inovação o ano todo. Entre as engrenagens citadas por ele estão um centro de excelência para capacitar mão de obra, o curso de Medicina Veterinária da UEPG, uma fazenda modelo em parceria com o CTP para validar tecnologias e um laboratório do leite.\n\nO episódio completo está no Spotify do CowTalk."
+    },
+    {
+      "slug": "anderson-daros-um-ano-sem-perder-vaca",
+      "titulo": "Um ano sem perder vaca: como Anderson Daros usa o monitoramento na fazenda",
+      "resumo": "Produtor de Santa Catarina começou em 2010 com 10 vacas sem raça definida. No CowTalk, contou como os dados do colar salvaram animais da tristeza parasitária e revelaram calor à noite.",
+      "categoria": "tecnologia",
+      "tipo": "episodio",
+      "destaque": false,
+      "imagem_url": "img/posts/ep-daros.webp",
+      "imagem_alt": "Anderson Daros olha para a câmera durante a gravação do CowTalk na Agroleite",
+      "imagem_credito": "Foto: CowTalk Podcast",
+      "episodio_url": "https://open.spotify.com/show/3fWZLLGEmvs9W7KbwTJUmw",
+      "publicado_em": "2026-12-11T07:00:00-03:00",
+      "conteudo": "Em 2010, Anderson Daros assumiu a propriedade da família em Santa Catarina com **10 animais sem raça definida**. Os pais, produtores de arroz, foram morar no Rio Grande do Sul, e ele ficou sozinho tocando o leite. Quando voltaram, cinco anos depois, já eram 70 animais.\n\nHoje, com 16 anos de atividade e formação de técnico em pecuária, Anderson conta a evolução da fazenda no Instagram desde a pandemia. Ele conversou com o CowTalk no segundo dia de Agroleite.\n\n## O start com R$ 10 mil\n\nNum curso com 45 jovens, os melhores projetos ganhavam um prêmio que ninguém esperava, e ele tirou o primeiro lugar: **R$ 10 mil**. O dinheiro virou piquetes, drenagem, pastagem, sombra e água no piquete, a base da propriedade. A terra era de arroz, úmida, e transformar aquilo em comida de qualidade foi o maior desafio.\n\n## Chega de perder vaca\n\nA tristeza parasitária era o pior problema da fazenda. Antes do monitoramento, Anderson perdeu **quatro vacas** de uma vez, todas saudáveis, porque a doença só aparecia quando a ruminação e a produção já tinham despencado.\n\nCom os colares, o alerta chega muito antes. Ele conta o caso de uma vaca de 45 litros tratada dois dias antes do que seria possível a olho: ela nem perdeu o pico. O resultado, segundo ele, foi **um ano inteiro sem nenhuma morte**, justo no ano de mais desafios em 16 anos.\n\n> Não foi sorte, foi monitoramento.\n\n## Vaca passa calor à noite\n\nOs gráficos mostraram uma coisa que ninguém imaginava: de dia, com ventilador e aspersor, as vacas estavam bem. O calor aparecia **à noite**, no pasto, longe da ventilação. Agora o plano é investir em free stall.\n\nOutro dia, de jaqueta, ele achou que estava frio. O aplicativo dizia o contrário: índice de calor alto e vacas sem comer. Ligou os ventiladores e elas voltaram ao cocho.\n\n## Dia de campo para 600 pessoas\n\nO dia de campo da fazenda começou com 50 pessoas e, numa das edições, recebeu **607**, bem mais do que a família esperava. São dez anos de dia de campo na propriedade.\n\nHoje são cerca de **100 animais**, holandesas com média de 42 litros, e a meta é chegar a 50 vacas em lactação no free stall e **2 mil litros por dia**.\n\nO episódio completo está no Spotify do CowTalk."
+    },
+    {
+      "slug": "hermes-radmann-clinica-de-bovinos-errar-menos",
+      "titulo": "“O bom clínico é o que erra menos”: Hermes Radmann e a nova clínica de bovinos leiteiros",
+      "resumo": "Veterinário gaúcho defende diagnóstico antes do remédio, suporte e hidratação de verdade e menos tratamento no escuro. Na cetose, fazer mais pode ser pior.",
+      "categoria": "sanidade",
+      "tipo": "episodio",
+      "destaque": false,
+      "imagem_url": "img/posts/ep-hermes.webp",
+      "imagem_alt": "Gravação do episódio com Hermes Radmann no estúdio do CowTalk na Agroleite",
+      "imagem_credito": "Foto: CowTalk Podcast",
+      "episodio_url": "https://open.spotify.com/show/3fWZLLGEmvs9W7KbwTJUmw",
+      "publicado_em": "2026-12-10T07:00:00-03:00",
+      "conteudo": "O médico veterinário **Hermes Radmann** veio do Rio Grande do Sul até a Agroleite e gravou com o CowTalk um episódio sobre a clínica de bovinos leiteiros. A mensagem principal: parar de fazer as coisas só porque sempre foram feitas assim.\n\n## Primeiro sanitarista, depois clínico\n\nAntes de tratar, diz Hermes, o veterinário precisa conhecer a doença e a prevalência dela no rebanho. Hoje é simples e barato juntar amostras em pool, fazer PCR, mandar para laboratórios de excelência no Brasil. Exame de fezes antes de vermifugar. Cultura antes de decidir antibiótico em mastite.\n\n> O clínico não é o que acerta mais, é o que erra menos.\n\n## Suporte é metade do tratamento\n\nUm erro comum é tratar pneumonia só com antibiótico e esquecer de hidratar. Sem perfusão nos tecidos, o remédio não chega aonde precisa. Hermes chama isso de **meio serviço**.\n\nPara a transfusão de sangue, ele usa **20 ml por quilo de peso**: uma vaca de 600 kg recebe 12 litros. E, quando faltou equipamento rápido o bastante, adaptou bolsas maiores.\n\n## Na cetose, menos pode ser mais\n\nO fígado da vaca com cetose já está sobrecarregado. Empurrar glicose sem medir glicemia pode piorar o quadro, porque a inflamação de uma mastite ambiental, por exemplo, estraga o receptor de insulina e deixa a vaca hiperglicêmica. Um glicosímetro e um medidor de pH, que custam pouco, mudam a decisão no campo. Ele lembra de um caso de diarreia em que o pH do rúmen mostrou **alcalose**, e não a acidose que qualquer um suporia.\n\n## Prevenir é o trabalho do herói\n\nO bombeiro que revisa a instalação elétrica salva mais gente do que o que entra no prédio em chamas, compara o episódio. Doença no pós-parto, por exemplo, se resolve olhando para o pré-parto.\n\nE o mercado está reconhecendo: com o valor zootécnico dos animais em alta, o produtor não deixa uma vaca dessas na mão de qualquer um. O clínico de excelência sobe o ticket e faz nome na região.\n\nHermes criou com a esposa a mentoria **Pense Fora da Caixa**, que começou num grupo de WhatsApp e, segundo ele, já passou de 3 mil veterinários formados, com cerca de 570 alunos ativos.\n\nO episódio completo está no Spotify do CowTalk."
+    }
+  ]
+}

@@ -1,0 +1,387 @@
+// Monta o HTML do CowTalk News. Funções puras: rodam no navegador e no build (Node).
+
+export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const seguro = (url) => /^(https?:|mailto:|\/|#)/i.test(String(url || '').trim()) ? String(url).trim() : '';
+
+export function imgSrc(url, base) {
+  if (!url) return '';
+  if (/^https?:\/\//i.test(url)) return url;
+  return base + String(url).replace(/^\/+/, '');
+}
+
+export function absUrl(url, ctx) {
+  if (!url) return '';
+  if (/^https?:\/\//i.test(url)) return url;
+  return ctx.siteUrl + String(url).replace(/^\/+/, '');
+}
+
+export const slugify = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 90);
+
+const TZ = { timeZone: 'America/Sao_Paulo' };
+export const fmtData = (iso) => new Intl.DateTimeFormat('pt-BR', { ...TZ, day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(iso));
+export const fmtDataCurta = (iso) => new Intl.DateTimeFormat('pt-BR', { ...TZ, day: '2-digit', month: 'short' }).format(new Date(iso)).replace('.', '');
+export const fmtHora = (iso) => new Intl.DateTimeFormat('pt-BR', { ...TZ, hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
+export const hojeExtenso = (d = new Date()) => new Intl.DateTimeFormat('pt-BR', { ...TZ, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+
+export function minutosLeitura(texto) {
+  const palavras = String(texto || '').trim().split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.round(palavras / 200));
+}
+
+// ---------- Markdown simples e seguro ----------
+function inline(s) {
+  let t = esc(s);
+  t = t.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (m, alt, url) => {
+    const u = seguro(url.replace(/&amp;/g, '&'));
+    return u ? `<img src="${esc(u)}" alt="${alt}" loading="lazy" decoding="async">` : alt;
+  });
+  t = t.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, txt, url) => {
+    const u = seguro(url.replace(/&amp;/g, '&'));
+    if (!u) return txt;
+    const fora = /^https?:/i.test(u);
+    return `<a href="${esc(u)}"${fora ? ' target="_blank" rel="noopener"' : ''}>${txt}</a>`;
+  });
+  t = t.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  t = t.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
+  return t;
+}
+
+export function md(texto) {
+  const linhas = String(texto || '').replace(/\r\n?/g, '\n').split('\n');
+  const out = [];
+  let par = [], lista = null, cit = [];
+  const fechaPar = () => { if (par.length) { out.push(`<p>${inline(par.join(' '))}</p>`); par = []; } };
+  const fechaLista = () => { if (lista) { out.push(`<${lista.tag}>${lista.itens.map((i) => `<li>${inline(i)}</li>`).join('')}</${lista.tag}>`); lista = null; } };
+  const fechaCit = () => { if (cit.length) { out.push(`<blockquote><p>${inline(cit.join(' '))}</p></blockquote>`); cit = []; } };
+  const fechaTudo = () => { fechaPar(); fechaLista(); fechaCit(); };
+  for (const bruta of linhas) {
+    const l = bruta.trim();
+    let m;
+    if (!l) { fechaTudo(); continue; }
+    if ((m = l.match(/^(#{2,3})\s+(.+)$/))) { fechaTudo(); out.push(`<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`); continue; }
+    if ((m = l.match(/^>\s?(.*)$/))) { fechaPar(); fechaLista(); cit.push(m[1]); continue; }
+    if ((m = l.match(/^[-*]\s+(.+)$/))) { fechaPar(); fechaCit(); if (!lista || lista.tag !== 'ul') { fechaLista(); lista = { tag: 'ul', itens: [] }; } lista.itens.push(m[1]); continue; }
+    if ((m = l.match(/^\d+[.)]\s+(.+)$/))) { fechaPar(); fechaCit(); if (!lista || lista.tag !== 'ol') { fechaLista(); lista = { tag: 'ol', itens: [] }; } lista.itens.push(m[1]); continue; }
+    fechaLista(); fechaCit(); par.push(l);
+  }
+  fechaTudo();
+  return out.join('\n');
+}
+
+// ---------- Ícones ----------
+const I = (d, extra = '') => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" ${extra}>${d}</svg>`;
+export const ICO = {
+  busca: I('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/>'),
+  menu: I('<path d="M4 7h16M4 12h16M4 17h10"/>'),
+  fechar: I('<path d="M6 6l12 12M18 6 6 18"/>'),
+  play: I('<path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/>'),
+  seta: I('<path d="M5 12h14M13 6l6 6-6 6"/>'),
+  voltar: I('<path d="M19 12H5M11 6l-6 6 6 6"/>'),
+  link: I('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'),
+  check: I('<path d="m5 12.5 4.5 4.5L19 7.5"/>'),
+  whatsapp: I('<path d="M4 20l1.3-3.8A8 8 0 1 1 8 18.9z"/><path d="M9.2 8.6c.2 2.6 2.6 5 5.2 5.3l1.1-1.2-1.8-.9-.8.8a4.6 4.6 0 0 1-2.4-2.4l.8-.8-.9-1.8z" fill="currentColor" stroke="none"/>'),
+  instagram: I('<rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><circle cx="16.8" cy="7.2" r=".9" fill="currentColor" stroke="none"/>'),
+  youtube: I('<rect x="3" y="6" width="18" height="12" rx="3.5"/><path d="M10.5 9.5v5l4.2-2.5z" fill="currentColor" stroke="none"/>'),
+  spotify: I('<circle cx="12" cy="12" r="9"/><path d="M7.5 10c3-1 6.5-.7 9 .8M8 13c2.4-.7 5-.5 7 .6M8.6 15.8c1.8-.5 3.7-.3 5.2.5"/>'),
+  email: I('<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="m4 7 8 6 8-6"/>'),
+  compartilhar: I('<path d="M12 15V4M8 8l4-4 4 4"/><path d="M6 12v6.5A1.5 1.5 0 0 0 7.5 20h9a1.5 1.5 0 0 0 1.5-1.5V12"/>'),
+  sobe: I('<path d="M7 14l5-5 5 5"/>'),
+  desce: I('<path d="M7 10l5 5 5-5"/>'),
+  estavel: I('<path d="M6 12h12"/>'),
+};
+
+// ---------- Peças ----------
+const catNome = (ctx, slug) => ctx.cats.find((c) => c.slug === slug)?.nome || '';
+export const urlPost = (ctx, p) => `${ctx.base}noticia/${p.slug}/`;
+export const urlCat = (ctx, slug) => `${ctx.base}categoria/${slug}/`;
+
+function pill(ctx, p, comLink = false) {
+  const nome = p.tipo === 'episodio' ? 'Episódio' : catNome(ctx, p.categoria);
+  if (!nome) return '';
+  const cls = `pill${p.tipo === 'episodio' ? ' pill--ep' : ''}`;
+  if (comLink && p.categoria && p.tipo !== 'episodio') return `<a class="${cls}" href="${urlCat(ctx, p.categoria)}">${esc(nome)}</a>`;
+  return `<span class="${cls}">${esc(nome)}</span>`;
+}
+
+function media(ctx, p, { sizes = '(min-width: 1100px) 33vw, 100vw', eager = false } = {}) {
+  const src = imgSrc(p.imagem_url, ctx.base);
+  if (!src) return `<div class="media media--vazio"><img src="${ctx.base}img/logo-cowtalk.png" alt="" class="media-logo"></div>`;
+  return `<div class="media"><img src="${esc(src)}" alt="${esc(p.imagem_alt || p.titulo)}" sizes="${sizes}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></div>`;
+}
+
+export function card(ctx, p, { classe = '' } = {}) {
+  return `<article class="card ${classe}" data-id="${p.id}" data-publicado="${esc(p.publicado_em)}">
+  <a class="card-link" href="${urlPost(ctx, p)}" aria-label="${esc(p.titulo)}"></a>
+  ${media(ctx, p)}
+  ${p.tipo === 'episodio' ? `<span class="card-play" aria-hidden="true">${ICO.play}</span>` : ''}
+  <div class="card-corpo">
+    <div class="card-meta">${pill(ctx, p)}<time datetime="${esc(p.publicado_em)}">${fmtDataCurta(p.publicado_em)}</time></div>
+    <h3 class="card-titulo">${esc(p.titulo)}</h3>
+    ${p.resumo ? `<p class="card-resumo">${esc(p.resumo)}</p>` : ''}
+  </div>
+</article>`;
+}
+
+export const cards = (ctx, lista, opts) => lista.map((p) => card(ctx, p, opts)).join('\n');
+
+export function indicadores(ctx) {
+  const lista = (ctx.config.indicadores || []).filter((i) => i && i.rotulo && i.valor);
+  if (!lista.length) return '';
+  const icone = { alta: ICO.sobe, baixa: ICO.desce, estavel: ICO.estavel };
+  return `<div class="indicadores" aria-label="Indicadores do leite">
+  <div class="indicadores-faixa">
+    ${lista.map((i) => `<div class="indicador">
+      <span class="indicador-rotulo">${esc(i.rotulo)}</span>
+      <strong class="indicador-valor">${esc(i.valor)}</strong>
+      ${i.variacao ? `<span class="indicador-var indicador-var--${esc(i.tendencia || 'estavel')}">${icone[i.tendencia] || ''}${esc(i.variacao)}</span>` : ''}
+      ${i.fonte ? `<span class="indicador-fonte">${esc(i.fonte)}</span>` : ''}
+    </div>`).join('')}
+  </div>
+</div>`;
+}
+
+function navLinks(ctx) {
+  return ctx.cats.slice(0, 6).map((c) => `<a href="${urlCat(ctx, c.slug)}" data-nav="${esc(c.slug)}">${esc(c.nome)}</a>`).join('');
+}
+
+function social(ctx) {
+  const c = ctx.config;
+  const itens = [
+    ['instagram', c.instagram, 'Instagram'], ['youtube', c.youtube, 'YouTube'], ['spotify', c.spotify, 'Spotify'],
+    ['whatsapp', c.whatsapp, 'WhatsApp'], ['email', c.email ? `mailto:${c.email}` : '', 'E-mail'],
+  ].filter(([, u]) => seguro(u));
+  return itens.map(([k, u, n]) => `<a class="social" href="${esc(u)}" target="_blank" rel="noopener" aria-label="${n}">${ICO[k]}</a>`).join('');
+}
+
+function header(ctx, atual) {
+  return `<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo" data-topo>
+  <div class="topo-linha">
+    <a class="marca" href="${ctx.base}" aria-label="${esc(ctx.config.nome)} — início">
+      <img src="${esc(imgSrc(ctx.config.logo_url, ctx.base))}" alt="" width="300" height="138" class="marca-logo">
+      <span class="marca-news">News</span>
+    </a>
+    <nav class="topo-nav" aria-label="Categorias">
+      <a href="${ctx.base}"${atual === 'inicio' ? ' aria-current="page"' : ''}>Início</a>
+      <a href="${ctx.base}episodios/"${atual === 'episodios' ? ' aria-current="page"' : ''}>Episódios</a>
+      ${navLinks(ctx)}
+    </nav>
+    <div class="topo-acoes">
+      <button class="btn-icone" type="button" data-abrir-busca aria-label="Buscar notícias">${ICO.busca}</button>
+      <button class="btn-icone topo-menu" type="button" data-abrir-menu aria-label="Abrir menu">${ICO.menu}</button>
+    </div>
+  </div>
+</header>`;
+}
+
+function footer(ctx) {
+  return `<footer class="rodape">
+  <div class="rodape-grade">
+    <div class="rodape-marca">
+      <img src="${esc(imgSrc(ctx.config.logo_url, ctx.base))}" alt="${esc(ctx.config.nome)}" width="150" height="69" loading="lazy">
+      <p>${esc(ctx.config.rodape)}</p>
+      <div class="rodape-social">${social(ctx)}</div>
+    </div>
+    <nav class="rodape-nav" aria-label="Seções">
+      <h2>Seções</h2>
+      <a href="${ctx.base}">Início</a>
+      <a href="${ctx.base}episodios/">Episódios do CowTalk</a>
+      ${ctx.cats.map((c) => `<a href="${urlCat(ctx, c.slug)}">${esc(c.nome)}</a>`).join('')}
+    </nav>
+    <nav class="rodape-nav" aria-label="Institucional">
+      <h2>CowTalk News</h2>
+      <a href="${ctx.base}sobre/">Sobre</a>
+      <a href="${ctx.base}feed.xml">RSS</a>
+      <a href="${ctx.base}admin/" rel="nofollow">Painel</a>
+    </nav>
+  </div>
+  <p class="rodape-fim">© ${new Date().getFullYear()} ${esc(ctx.config.nome)}</p>
+</footer>`;
+}
+
+function dialogos(ctx) {
+  return `<dialog class="busca" data-busca aria-label="Buscar notícias">
+  <form class="busca-form" method="get" action="${ctx.base}busca/" role="search">
+    ${ICO.busca}
+    <input type="search" name="q" placeholder="Buscar notícias e episódios" autocomplete="off" enterkeyhint="search" aria-label="Buscar">
+    <button class="btn-icone" type="button" data-fechar aria-label="Fechar busca">${ICO.fechar}</button>
+  </form>
+  <div class="busca-resultados" data-busca-resultados aria-live="polite"></div>
+</dialog>
+<dialog class="gaveta" data-menu aria-label="Menu">
+  <div class="gaveta-topo">
+    <span class="marca-news">Menu</span>
+    <button class="btn-icone" type="button" data-fechar aria-label="Fechar menu">${ICO.fechar}</button>
+  </div>
+  <nav class="gaveta-nav">
+    <a href="${ctx.base}">Início</a>
+    <a href="${ctx.base}episodios/">Episódios</a>
+    ${ctx.cats.map((c) => `<a href="${urlCat(ctx, c.slug)}">${esc(c.nome)}</a>`).join('')}
+    <a href="${ctx.base}sobre/">Sobre</a>
+  </nav>
+  <div class="gaveta-social">${social(ctx)}</div>
+</dialog>`;
+}
+
+export function layout(ctx, pg) {
+  const titulo = pg.titulo ? `${pg.titulo} · ${ctx.config.nome}` : `${ctx.config.nome} — ${ctx.config.slogan}`;
+  const desc = pg.descricao || ctx.config.descricao;
+  const url = ctx.siteUrl + (pg.caminho || '');
+  const img = absUrl(pg.imagem || 'img/og-cowtalk-news.png', ctx);
+  const cor = /^#[0-9a-f]{6}$/i.test(ctx.config.cor || '') ? ctx.config.cor : '#D9A85C';
+  return `<!DOCTYPE html>
+<html lang="pt-BR" data-base="${ctx.base}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${esc(titulo)}</title>
+<meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${esc(url)}">
+<meta name="theme-color" content="#0b0a09">
+<meta name="color-scheme" content="dark">
+<meta property="og:site_name" content="${esc(ctx.config.nome)}">
+<meta property="og:type" content="${pg.tipoOg || 'website'}">
+<meta property="og:title" content="${esc(pg.titulo || ctx.config.nome)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${esc(url)}">
+<meta property="og:image" content="${esc(img)}">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+${pg.publicado ? `<meta property="article:published_time" content="${esc(pg.publicado)}">` : ''}
+<link rel="icon" href="${ctx.base}img/favicon.png" type="image/png">
+<link rel="alternate" type="application/rss+xml" title="${esc(ctx.config.nome)}" href="${ctx.base}feed.xml">
+<link rel="preload" href="${ctx.base}assets/fonts/fraunces-latin-full-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${ctx.base}assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="${ctx.base}assets/css/site.css?v=${ctx.versao}">
+<style>:root{--ouro:${cor}}</style>
+${pg.entrada ? '<script>try{if(!sessionStorage.getItem("cn-entrada")&&!matchMedia("(max-width:0)").matches){document.documentElement.setAttribute("data-entrada","");sessionStorage.setItem("cn-entrada","1")}}catch(e){}</script>' : ''}
+${pg.jsonld ? `<script type="application/ld+json">${JSON.stringify(pg.jsonld).replace(/</g, '\\u003c')}</script>` : ''}
+</head>
+<body class="${pg.classe || ''}" data-pagina="${pg.pagina || ''}">
+${pg.progresso ? '<div class="progresso" aria-hidden="true"></div>' : ''}
+${header(ctx, pg.pagina)}
+<main id="conteudo" tabindex="-1">
+${pg.corpo}
+</main>
+${footer(ctx)}
+${dialogos(ctx)}
+<div class="toasts" aria-live="polite"></div>
+<script type="application/json" id="ctx">${JSON.stringify({ config: ctx.config, cats: ctx.cats }).replace(/</g, '\\u003c')}</script>
+<script type="module" src="${ctx.base}assets/js/app.js?v=${ctx.versao}"></script>
+</body>
+</html>`;
+}
+
+// ---------- Páginas ----------
+export function paginaInicio(ctx, { destaques, ultimas, episodios, temMais }) {
+  const [principal, ...lado] = destaques;
+  const hoje = hojeExtenso();
+  const hero = principal ? `<section class="hero" data-entrada>
+  <a class="hero-principal" href="${urlPost(ctx, principal)}">
+    ${media(ctx, principal, { sizes: '(min-width: 1100px) 60vw, 100vw', eager: true })}
+    <div class="hero-texto">
+      <div class="card-meta">${pill(ctx, principal)}<time datetime="${esc(principal.publicado_em)}">${fmtData(principal.publicado_em)}</time></div>
+      <h1 class="hero-titulo">${esc(principal.titulo)}</h1>
+      ${principal.resumo ? `<p class="hero-resumo">${esc(principal.resumo)}</p>` : ''}
+    </div>
+  </a>
+  ${lado.length ? `<div class="hero-lado">
+    <h2 class="rotulo">Em destaque</h2>
+    ${lado.map((p) => `<a class="hero-item" href="${urlPost(ctx, p)}">
+      ${media(ctx, p, { sizes: '160px' })}
+      <div><div class="card-meta">${pill(ctx, p)}</div><h3>${esc(p.titulo)}</h3></div>
+    </a>`).join('')}
+  </div>` : ''}
+</section>` : `<section class="vazio"><h1>${esc(ctx.config.nome)}</h1><p>As primeiras notícias chegam em breve.</p></section>`;
+
+  const eps = episodios.length ? `<section class="secao secao--eps" aria-labelledby="t-eps">
+  <div class="secao-topo">
+    <h2 class="secao-titulo" id="t-eps">Do estúdio do CowTalk</h2>
+    <div class="trilho-ctrl">
+      <button class="btn-icone" type="button" data-trilho="-1" aria-label="Episódios anteriores">${ICO.voltar}</button>
+      <button class="btn-icone" type="button" data-trilho="1" aria-label="Próximos episódios">${ICO.seta}</button>
+      <a class="link-mais" href="${ctx.base}episodios/">Todos ${ICO.seta}</a>
+    </div>
+  </div>
+  <div class="trilho" data-trilho-lista>${cards(ctx, episodios, { classe: 'card--ep' })}</div>
+</section>` : '';
+
+  const newest = ultimas[0]?.publicado_em || principal?.publicado_em || '';
+  return `<div class="faixa-data"><span>${esc(hoje)}</span><span class="faixa-slogan">${esc(ctx.config.slogan)}</span></div>
+${indicadores(ctx)}
+${hero}
+${eps}
+<section class="secao" aria-labelledby="t-ultimas">
+  <div class="secao-topo"><h2 class="secao-titulo" id="t-ultimas">Últimas notícias</h2></div>
+  <div class="novas" data-novas hidden></div>
+  <div class="grade" data-grade data-newest="${esc(newest)}" data-filtro='{"tipo":"noticia"}' data-excluir="${destaques.map((p) => p.id).join(',')}">${cards(ctx, ultimas)}</div>
+  ${temMais ? `<div class="mais"><button class="btn" type="button" data-carregar>Carregar mais notícias</button></div>` : ''}
+</section>`;
+}
+
+export function paginaLista(ctx, { titulo, descricao, posts, temMais, filtro, vazio }) {
+  return `<header class="lista-topo">
+  <p class="rotulo">${esc(descricao || '')}</p>
+  <h1 class="lista-titulo">${esc(titulo)}</h1>
+</header>
+<section class="secao">
+  ${posts.length ? `<div class="grade" data-grade data-filtro='${esc(JSON.stringify(filtro || {}))}'>${cards(ctx, posts)}</div>` : `<p class="vazio">${esc(vazio || 'Nada publicado aqui ainda.')}</p>`}
+  ${temMais ? `<div class="mais"><button class="btn" type="button" data-carregar>Carregar mais</button></div>` : ''}
+</section>`;
+}
+
+export function paginaPost(ctx, p, relacionadas = []) {
+  const src = imgSrc(p.imagem_url, ctx.base);
+  const fonte = p.fonte_url && seguro(p.fonte_url)
+    ? `<a href="${esc(p.fonte_url)}" target="_blank" rel="noopener">${esc(p.fonte_nome || p.fonte_url)}</a>` : esc(p.fonte_nome);
+  const ep = p.episodio_url && seguro(p.episodio_url)
+    ? `<a class="btn btn--ouro" href="${esc(p.episodio_url)}" target="_blank" rel="noopener">${ICO.play}<span>Ouvir o episódio completo</span></a>` : '';
+  const url = ctx.siteUrl + `noticia/${p.slug}/`;
+  return `<article class="artigo" data-post="${p.id}">
+  <header class="artigo-topo">
+    <a class="voltar" href="${ctx.base}">${ICO.voltar}<span>Início</span></a>
+    <div class="card-meta">${pill(ctx, p, true)}</div>
+    <h1 class="artigo-titulo">${esc(p.titulo)}</h1>
+    ${p.resumo ? `<p class="artigo-linha-fina">${esc(p.resumo)}</p>` : ''}
+    <p class="artigo-meta">
+      <span>${esc(p.autor)}</span>
+      <span aria-hidden="true">·</span>
+      <time datetime="${esc(p.publicado_em)}">${fmtData(p.publicado_em)}, ${fmtHora(p.publicado_em)}</time>
+      <span aria-hidden="true">·</span>
+      <span>${minutosLeitura(p.conteudo)} min de leitura</span>
+    </p>
+  </header>
+  ${src ? `<figure class="artigo-figura">
+    <div class="media" style="view-transition-name: vt-hero"><img src="${esc(src)}" alt="${esc(p.imagem_alt || p.titulo)}" fetchpriority="high" decoding="async"></div>
+    ${p.imagem_credito ? `<figcaption>${esc(p.imagem_credito)}</figcaption>` : ''}
+  </figure>` : ''}
+  <div class="artigo-corpo">
+    <div class="prosa">${md(p.conteudo)}</div>
+    ${fonte ? `<p class="artigo-fonte"><span>Fonte</span> ${fonte}</p>` : ''}
+    <div class="artigo-acoes">
+      ${ep}
+      <div class="compartilhar" data-compartilhar data-url="${esc(url)}" data-titulo="${esc(p.titulo)}">
+        <a class="btn btn--sutil" href="https://wa.me/?text=${encodeURIComponent(`${p.titulo} ${url}`)}" target="_blank" rel="noopener">${ICO.whatsapp}<span>WhatsApp</span></a>
+        <button class="btn btn--sutil" type="button" data-copiar><span class="troca"><span class="troca-a">${ICO.link}<span>Copiar link</span></span><span class="troca-b" aria-hidden="true">${ICO.check}<span>Link copiado</span></span></span></button>
+        <button class="btn btn--sutil" type="button" data-nativo hidden>${ICO.compartilhar}<span>Compartilhar</span></button>
+      </div>
+    </div>
+  </div>
+</article>
+${relacionadas.length ? `<section class="secao secao--rel" aria-labelledby="t-rel">
+  <div class="secao-topo"><h2 class="secao-titulo" id="t-rel">Continue lendo</h2></div>
+  <div class="grade">${cards(ctx, relacionadas)}</div>
+</section>` : ''}`;
+}
+
+export function paginaSobre(ctx) {
+  return `<header class="lista-topo"><p class="rotulo">${esc(ctx.config.slogan)}</p><h1 class="lista-titulo">Sobre o ${esc(ctx.config.nome)}</h1></header>
+<section class="secao"><div class="prosa prosa--sobre">${md(ctx.config.sobre || ctx.config.descricao)}</div>
+<div class="sobre-social">${social(ctx)}</div></section>`;
+}
+
+export function pagina404(ctx) {
+  return `<section class="vazio vazio--404"><p class="rotulo">Erro 404</p><h1>Essa página não existe</h1><p>Pode ter mudado de endereço. Volte para o início ou use a busca.</p><a class="btn btn--ouro" href="${ctx.base}">Ir para o início</a></section>`;
+}

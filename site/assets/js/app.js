@@ -1,0 +1,300 @@
+// CowTalk News — interações do site público
+import { getPosts, getPost, getConfig, getCats } from './api.js';
+import { card, esc, imgSrc, fmtDataCurta, paginaPost, paginaLista, pagina404, urlPost } from './render.js';
+import { BASE, SITE_URL, PAGE_SIZE } from './config.js';
+
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const reduz = matchMedia('(prefers-reduced-motion: reduce)');
+
+let ctxCache = null;
+async function ctx() {
+  if (ctxCache) return ctxCache;
+  const dado = $('#ctx');
+  if (dado) ctxCache = JSON.parse(dado.textContent);
+  else {
+    const [config, cats] = await Promise.all([getConfig(), getCats()]);
+    ctxCache = { config, cats };
+  }
+  ctxCache = { base: BASE, siteUrl: SITE_URL, ...ctxCache };
+  return ctxCache;
+}
+
+// ---------- Avisos ----------
+export function toast(msg, ms = 3200) {
+  const box = $('.toasts');
+  if (!box) return;
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  box.append(t);
+  setTimeout(() => {
+    t.dataset.saindo = '';
+    t.addEventListener('transitionend', () => t.remove(), { once: true });
+    setTimeout(() => t.remove(), 600);
+  }, ms);
+}
+
+// ---------- Topo muda de estado ao rolar ----------
+function topo() {
+  const el = $('[data-topo]');
+  if (!el) return;
+  let pendente = false;
+  const ver = () => { pendente = false; el.toggleAttribute('data-rolou', scrollY > 8); };
+  addEventListener('scroll', () => { if (!pendente) { pendente = true; requestAnimationFrame(ver); } }, { passive: true });
+  ver();
+}
+
+// ---------- Diálogos ----------
+function abrir(dlg, peloTeclado = false) {
+  if (!dlg || dlg.open) return;
+  dlg.classList.toggle('sem-animacao', peloTeclado);
+  dlg.showModal();
+}
+function fechar(dlg) {
+  if (!dlg?.open) return;
+  dlg.close();
+}
+function dialogos() {
+  const busca = $('[data-busca]');
+  const menu = $('[data-menu]');
+  $$('[data-abrir-busca]').forEach((b) => b.addEventListener('click', () => { abrir(busca); $('input', busca)?.focus(); }));
+  $$('[data-abrir-menu]').forEach((b) => b.addEventListener('click', () => abrir(menu)));
+  $$('dialog').forEach((d) => {
+    d.addEventListener('click', (e) => {
+      if (e.target === d || e.target.closest('[data-fechar]')) fechar(d); // clique no fundo fecha
+    });
+    d.addEventListener('close', () => setTimeout(() => d.classList.remove('sem-animacao'), 260));
+  });
+  $$('.gaveta-nav a', menu || document).forEach((a) => a.addEventListener('click', () => fechar(menu)));
+  // "/" abre a busca na hora (ação de teclado não anima)
+  addEventListener('keydown', (e) => {
+    if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+    const alvo = e.target;
+    if (alvo.closest?.('input, textarea, select, [contenteditable]')) return;
+    e.preventDefault();
+    abrir(busca, true);
+    $('input', busca)?.focus();
+  });
+  if (busca) buscaAoVivo(busca);
+}
+
+function buscaAoVivo(dlg) {
+  const input = $('input', dlg);
+  const caixa = $('[data-busca-resultados]', dlg);
+  let timer, versao = 0;
+  input.addEventListener('input', () => {
+    clearTimeout(timer);
+    const q = input.value.trim();
+    if (q.length < 2) { caixa.innerHTML = ''; return; }
+    timer = setTimeout(async () => {
+      const v = ++versao;
+      try {
+        const [c, lista] = await Promise.all([ctx(), getPosts({ q, limit: 8 })]);
+        if (v !== versao) return;
+        caixa.innerHTML = lista.length
+          ? lista.map((p) => `<a class="busca-item" href="${urlPost(c, p)}">
+              <div class="media">${p.imagem_url ? `<img src="${esc(imgSrc(p.imagem_url, c.base))}" alt="" loading="lazy">` : ''}</div>
+              <span><strong>${esc(p.titulo)}</strong><small>${fmtDataCurta(p.publicado_em)}${p.tipo === 'episodio' ? ' · Episódio' : ''}</small></span>
+            </a>`).join('')
+          : `<p class="busca-msg">Nada encontrado para “${esc(q)}”.</p>`;
+      } catch {
+        if (v === versao) caixa.innerHTML = '<p class="busca-msg">Não deu para buscar agora. Tente de novo.</p>';
+      }
+    }, 220);
+  });
+}
+
+// ---------- Revelar ao rolar (uma vez) ----------
+const observador = 'IntersectionObserver' in window ? new IntersectionObserver((entradas) => {
+  const visiveis = entradas.filter((e) => e.isIntersecting).sort((a, b) =>
+    a.boundingClientRect.top - b.boundingClientRect.top || a.boundingClientRect.left - b.boundingClientRect.left);
+  const passos = [0, 60, 105, 140, 165, 185]; // intervalos que encolhem: onda, não metrônomo
+  visiveis.forEach((e, i) => {
+    e.target.style.setProperty('--atraso', `${passos[Math.min(i, passos.length - 1)]}ms`);
+    e.target.classList.add('visivel');
+    observador.unobserve(e.target);
+  });
+}, { rootMargin: '0px 0px -8% 0px' }) : null;
+
+function revelar(cardsEls, { jaNaTela = false } = {}) {
+  if (!observador) return;
+  cardsEls.forEach((el) => {
+    if (!jaNaTela && el.getBoundingClientRect().top < innerHeight) return; // o que já aparece não espera
+    el.classList.add('revelar');
+    observador.observe(el);
+  });
+}
+
+// ---------- Carregar mais ----------
+function carregarMais() {
+  $$('[data-carregar]').forEach((btn) => {
+    const grade = btn.closest('.secao')?.querySelector('[data-grade]');
+    if (!grade) return;
+    btn.addEventListener('click', async () => {
+      btn.disabled = true;
+      const txt = btn.textContent;
+      btn.textContent = 'Carregando…';
+      try {
+        const filtro = grade.dataset.filtro ? JSON.parse(grade.dataset.filtro) : {};
+        const excluir = (grade.dataset.excluir || '').split(',').filter(Boolean);
+        const offset = $$('.card', grade).length;
+        const [c, lista] = await Promise.all([ctx(), getPosts({ ...filtro, excluir, offset, limit: PAGE_SIZE })]);
+        const tmp = document.createElement('div');
+        tmp.innerHTML = lista.map((p) => card(c, p)).join('');
+        const novos = [...tmp.children];
+        grade.append(...novos);
+        revelar(novos, { jaNaTela: true });
+        if (lista.length < PAGE_SIZE) btn.closest('.mais').remove();
+      } catch {
+        toast('Não deu para carregar agora. Tente de novo.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = txt;
+      }
+    });
+  });
+}
+
+// ---------- Notícias novas desde a última atualização da página ----------
+function novidades() {
+  const grade = $('[data-grade][data-newest]');
+  const caixa = $('[data-novas]');
+  if (!grade || !caixa) return;
+  let pendentes = [];
+  const checar = async () => {
+    const desde = grade.dataset.newest;
+    if (!desde || document.hidden) return;
+    try {
+      const ids = new Set($$('[data-id]').map((e) => e.dataset.id));
+      pendentes = (await getPosts({ depoisDe: desde, limit: 6 })).filter((p) => !ids.has(String(p.id)));
+    } catch { return; }
+    if (!pendentes.length) return;
+    caixa.hidden = false;
+    caixa.innerHTML = `<button class="novas-btn" type="button">${pendentes.length === 1 ? '1 notícia nova' : `${pendentes.length} notícias novas`} · ver</button>`;
+  };
+  caixa.addEventListener('click', async () => {
+    const c = await ctx();
+    const tmp = document.createElement('div');
+    tmp.innerHTML = pendentes.map((p) => card(c, p)).join('');
+    const novos = [...tmp.children];
+    grade.prepend(...novos);
+    grade.dataset.newest = pendentes[0].publicado_em;
+    caixa.hidden = true;
+    caixa.innerHTML = '';
+    novos.forEach((el, i) => { el.classList.add('revelar'); el.style.setProperty('--atraso', `${[0, 60, 105, 140, 165, 185][i] ?? 185}ms`); });
+    requestAnimationFrame(() => requestAnimationFrame(() => novos.forEach((el) => el.classList.add('visivel'))));
+  });
+  setTimeout(checar, 1500);
+  setInterval(checar, 3 * 60 * 1000);
+}
+
+// ---------- Trilho de episódios ----------
+function trilho() {
+  const lista = $('[data-trilho-lista]');
+  if (!lista) return;
+  $$('[data-trilho]').forEach((b) => b.addEventListener('click', () => {
+    lista.scrollBy({ left: Number(b.dataset.trilho) * lista.clientWidth * 0.85, behavior: reduz.matches ? 'auto' : 'smooth' });
+  }));
+}
+
+// ---------- Compartilhar ----------
+function compartilhar() {
+  $$('[data-compartilhar]').forEach((box) => {
+    const url = box.dataset.url, titulo = box.dataset.titulo;
+    const copiar = $('[data-copiar]', box);
+    let t;
+    copiar?.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(url); } catch { toast('Copie o endereço na barra do navegador.'); return; }
+      copiar.setAttribute('data-copiado', '');
+      clearTimeout(t);
+      t = setTimeout(() => copiar.removeAttribute('data-copiado'), 1800);
+    });
+    const nativo = $('[data-nativo]', box);
+    if (nativo && navigator.share) {
+      nativo.hidden = false;
+      nativo.addEventListener('click', () => navigator.share({ title: titulo, url }).catch(() => {}));
+    }
+  });
+}
+
+// ---------- Transição da imagem: card → notícia (e de volta) ----------
+const NOME = 'vt-hero';
+function limparNomes() { $$('.media').forEach((m) => { if (m.style.viewTransitionName === NOME && !m.closest('.artigo-figura')) m.style.viewTransitionName = ''; }); }
+function transicoes() {
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('a[href]');
+    if (!link || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    if (!new URL(link.href, location.href).pathname.startsWith(`${BASE}noticia/`)) return;
+    const item = link.closest('.card, .hero-principal, .hero-item, .busca-item') || link;
+    const media = item.matches?.('.media') ? item : item.querySelector('.media');
+    if (!media || link.closest('.artigo')) return;
+    limparNomes();
+    media.style.viewTransitionName = NOME;
+  });
+  addEventListener('pageshow', limparNomes);
+  // voltando da notícia: o card certo recebe o nome antes do quadro aparecer
+  addEventListener('pagereveal', (e) => {
+    if (!e.viewTransition || !window.navigation?.activation?.from) return;
+    const de = new URL(navigation.activation.from.url);
+    if (!de.pathname.startsWith(`${BASE}noticia/`) || $('.artigo')) return;
+    const link = $$('a[href]').find((a) => new URL(a.href, location.href).pathname === de.pathname);
+    const media = link?.closest('.card, .hero-principal, .hero-item')?.querySelector('.media') || link?.querySelector('.media');
+    if (!media) { e.viewTransition.skipTransition(); return; }
+    const r = media.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) return; // fora da tela: só o fade
+    media.style.viewTransitionName = NOME;
+    e.viewTransition.finished.finally(limparNomes);
+  });
+}
+
+// ---------- Páginas montadas no navegador (404 do GitHub Pages e busca) ----------
+async function montarNoNavegador() {
+  const pagina = document.body.dataset.pagina;
+  const main = $('#conteudo');
+  if (pagina === 'busca') {
+    const q = new URLSearchParams(location.search).get('q') || '';
+    const c = await ctx();
+    const lista = q ? await getPosts({ q, limit: 30 }) : [];
+    main.innerHTML = paginaLista(c, { titulo: q ? `“${q}”` : 'Buscar', descricao: `${lista.length} resultado${lista.length === 1 ? '' : 's'}`, posts: lista, vazio: q ? 'Nada encontrado. Tente outra palavra.' : 'Digite algo na busca.' });
+    document.title = `Busca: ${q} · CowTalk News`;
+    return;
+  }
+  if (pagina !== '404') return;
+  const caminho = location.pathname.slice(BASE.length - 1);
+  const m = caminho.match(/^\/noticia\/([a-z0-9-]+)\/?$/);
+  const mc = caminho.match(/^\/categoria\/([a-z0-9-]+)\/?$/);
+  if (!m && !mc) return;
+  const c = await ctx();
+  try {
+    if (m) {
+      const post = await getPost(m[1]);
+      if (!post) return;
+      const rel = await getPosts({ categoria: post.categoria || undefined, excluir: [post.id], limit: 3 });
+      main.innerHTML = paginaPost(c, post, rel);
+      document.title = `${post.titulo} · ${c.config.nome}`;
+      document.body.dataset.pagina = 'noticia';
+      if (!$('.progresso')) document.body.insertAdjacentHTML('afterbegin', '<div class="progresso" aria-hidden="true"></div>');
+    } else {
+      const cat = c.cats.find((x) => x.slug === mc[1]);
+      if (!cat) return;
+      const posts = await getPosts({ categoria: cat.slug, limit: PAGE_SIZE });
+      main.innerHTML = paginaLista(c, { titulo: cat.nome, descricao: 'Categoria', posts, temMais: posts.length === PAGE_SIZE, filtro: { categoria: cat.slug } });
+      document.title = `${cat.nome} · ${c.config.nome}`;
+    }
+  } catch { /* fica a página 404 */ }
+}
+
+// ---------- Início ----------
+async function iniciar() {
+  topo();
+  dialogos();
+  transicoes();
+  await montarNoNavegador();
+  trilho();
+  compartilhar();
+  carregarMais();
+  novidades();
+  revelar($$('.grade .card'));
+}
+iniciar();
