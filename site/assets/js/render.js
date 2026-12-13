@@ -335,9 +335,9 @@ export function paginaLista(ctx, { titulo, descricao, posts, temMais, filtro, va
 export function paginaPost(ctx, p, relacionadas = []) {
   const src = imgSrc(p.imagem_url, ctx.base);
   const fonte = p.fonte_url && seguro(p.fonte_url)
-    ? `<a href="${esc(p.fonte_url)}" target="_blank" rel="noopener">${esc(p.fonte_nome || p.fonte_url)}</a>` : esc(p.fonte_nome);
+    ? `<a href="${esc(p.fonte_url)}" target="_blank" rel="noopener" data-ev="fonte">${esc(p.fonte_nome || p.fonte_url)}</a>` : esc(p.fonte_nome);
   const ep = p.episodio_url && seguro(p.episodio_url)
-    ? `<a class="btn btn--ouro" href="${esc(p.episodio_url)}" target="_blank" rel="noopener">${ICO.play}<span>Ouvir o episódio completo</span></a>` : '';
+    ? `<a class="btn btn--ouro" href="${esc(p.episodio_url)}" target="_blank" rel="noopener" data-ev="episodio">${ICO.play}<span>Ouvir o episódio completo</span></a>` : '';
   const url = ctx.siteUrl + `noticia/${p.slug}/`;
   return `<article class="artigo" data-post="${p.id}">
   <header class="artigo-topo">
@@ -363,9 +363,9 @@ export function paginaPost(ctx, p, relacionadas = []) {
     <div class="artigo-acoes">
       ${ep}
       <div class="compartilhar" data-compartilhar data-url="${esc(url)}" data-titulo="${esc(p.titulo)}">
-        <a class="btn btn--sutil" href="https://wa.me/?text=${encodeURIComponent(`${p.titulo} ${url}`)}" target="_blank" rel="noopener">${ICO.whatsapp}<span>WhatsApp</span></a>
-        <button class="btn btn--sutil" type="button" data-copiar><span class="troca"><span class="troca-a">${ICO.link}<span>Copiar link</span></span><span class="troca-b" aria-hidden="true">${ICO.check}<span>Link copiado</span></span></span></button>
-        <button class="btn btn--sutil" type="button" data-nativo hidden>${ICO.compartilhar}<span>Compartilhar</span></button>
+        <a class="btn btn--sutil" href="https://wa.me/?text=${encodeURIComponent(`${p.titulo} ${url}?utm_source=whatsapp`)}" target="_blank" rel="noopener" data-ev="compartilhar:WhatsApp">${ICO.whatsapp}<span>WhatsApp</span></a>
+        <button class="btn btn--sutil" type="button" data-copiar data-ev="compartilhar:Copiar link"><span class="troca"><span class="troca-a">${ICO.link}<span>Copiar link</span></span><span class="troca-b" aria-hidden="true">${ICO.check}<span>Link copiado</span></span></span></button>
+        <button class="btn btn--sutil" type="button" data-nativo data-ev="compartilhar:Compartilhar do celular" hidden>${ICO.compartilhar}<span>Compartilhar</span></button>
       </div>
     </div>
   </div>

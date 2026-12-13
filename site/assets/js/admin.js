@@ -3,6 +3,7 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 import { SUPABASE_URL, SUPABASE_KEY, BASE, SITE_URL } from './config.js';
 import { esc, md, card, slugify, imgSrc, ICO, fmtData, fmtHora } from './render.js';
 import { DEFAULT_CONFIG } from './api.js';
+import { telaEstatisticas as montarEstatisticas } from './admin-estatisticas.js';
 
 const sb = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, detectSessionInUrl: true, flowType: 'pkce' } });
 const app = document.getElementById('app');
@@ -205,6 +206,7 @@ function telaSemAcesso() {
 
 // ---------- estrutura do painel ----------
 const MENU = [
+  ['estatisticas', 'Estatísticas', '<path d="M4 19h16"/><path d="M5 15l4-4 4 3 6-7"/>'],
   ['noticias', 'Notícias', '<path d="M5 5h11v14H6a1 1 0 0 1-1-1z"/><path d="M16 9h3v9a1 1 0 0 1-1 1h-2M8 9h5M8 12h5M8 15h3"/>'],
   ['nova', 'Nova notícia', '<path d="M12 5v14M5 12h14"/>'],
   ['categorias', 'Categorias', '<path d="M4 6h7v5H4zM13 6h7v5h-7zM4 13h7v5H4zM13 13h7v5h-7z"/>'],
@@ -217,7 +219,7 @@ function estrutura() {
   app.innerHTML = `<div class="adm-app">
     <aside class="adm-lado">
       <div class="adm-lado-topo">
-        <a href="#/noticias"><img src="${LOGO}" alt="CowTalk News — painel" width="87" height="40"></a>
+        <a href="#/estatisticas"><img src="${LOGO}" alt="CowTalk News — painel" width="87" height="40"></a>
         <span class="marca-news">Painel</span>
         <div class="adm-usuario"><span>${esc(st.user.email)}</span><button class="btn-icone adm-sair-mobile" type="button" data-sair aria-label="Sair">${'<svg class="ico" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/></svg>'}</button></div>
       </div>
@@ -253,15 +255,18 @@ addEventListener('beforeunload', (e) => { if (st.sujo) { e.preventDefault(); e.r
 function rota() {
   if (!$('#tela')) return;
   hashAnterior = location.hash;
-  const [, nome = 'noticias', arg] = (location.hash || '#/noticias').split('/');
+  const [, nome = 'estatisticas', arg] = (location.hash || '#/estatisticas').split('/');
   $$('[data-rota]').forEach((a) => a.toggleAttribute('aria-current', a.dataset.rota === nome || (nome === 'editar' && a.dataset.rota === 'noticias')));
   $$('[data-rota]').forEach((a) => { if (a.hasAttribute('aria-current')) a.setAttribute('aria-current', 'page'); });
   const tela = $('#tela');
-  const fn = { noticias: telaNoticias, nova: () => telaEditor(null), editar: () => telaEditor(Number(arg)), categorias: telaCategorias, indicadores: telaIndicadores, site: telaSite, admins: telaAdmins }[nome] || telaNoticias;
+  const fn = { estatisticas: telaEstatisticas, noticias: telaNoticias, nova: () => telaEditor(null), editar: () => telaEditor(Number(arg)), categorias: telaCategorias, indicadores: telaIndicadores, site: telaSite, admins: telaAdmins }[nome] || telaEstatisticas;
   fn(tela);
   tela.focus({ preventScroll: true });
   scrollTo(0, 0);
 }
+
+// ---------- estatísticas ----------
+function telaEstatisticas(tela) { montarEstatisticas(tela, { sb, toast, base: BASE, erroAmigavel }); }
 
 // ---------- notícias ----------
 function telaNoticias(tela) {
@@ -746,6 +751,7 @@ async function iniciar() {
     const { data: ehAdmin, error } = await sb.rpc('news_is_admin');
     if (error) throw error;
     if (!ehAdmin) { telaSemAcesso(); return; }
+    try { localStorage.setItem('cn-admin', '1'); } catch {} // suas próprias visitas não entram nas estatísticas
     await carregarTudo();
     estrutura();
     rota();

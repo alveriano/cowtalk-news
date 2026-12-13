@@ -2,6 +2,7 @@
 import { getPosts, getPost, getConfig, getCats } from './api.js';
 import { card, esc, imgSrc, fmtDataCurta, paginaPost, paginaLista, pagina404, urlPost } from './render.js';
 import { BASE, SITE_URL, PAGE_SIZE } from './config.js';
+import { registrarVisita, registrarBusca } from './estatisticas.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -82,7 +83,7 @@ function dialogos() {
 function buscaAoVivo(dlg) {
   const input = $('input', dlg);
   const caixa = $('[data-busca-resultados]', dlg);
-  let timer, versao = 0;
+  let timer, tBusca, versao = 0;
   input.addEventListener('input', () => {
     clearTimeout(timer);
     const q = input.value.trim();
@@ -92,6 +93,8 @@ function buscaAoVivo(dlg) {
       try {
         const [c, lista] = await Promise.all([ctx(), getPosts({ q, limit: 8 })]);
         if (v !== versao) return;
+        clearTimeout(tBusca);
+        tBusca = setTimeout(() => registrarBusca(q, lista.length), 1500);
         caixa.innerHTML = lista.length
           ? lista.map((p) => `<a class="busca-item" href="${urlPost(c, p)}">
               <div class="media">${p.imagem_url ? `<img src="${esc(imgSrc(p.imagem_url, c.base))}" alt="" loading="lazy">` : ''}</div>
@@ -205,7 +208,7 @@ function compartilhar() {
     const copiar = $('[data-copiar]', box);
     let t;
     copiar?.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(url); } catch { toast('Copie o endereço na barra do navegador.'); return; }
+      try { await navigator.clipboard.writeText(`${url}?utm_source=link`); } catch { toast('Copie o endereço na barra do navegador.'); return; }
       copiar.setAttribute('data-copiado', '');
       clearTimeout(t);
       t = setTimeout(() => copiar.removeAttribute('data-copiado'), 1800);
@@ -213,7 +216,7 @@ function compartilhar() {
     const nativo = $('[data-nativo]', box);
     if (nativo && navigator.share) {
       nativo.hidden = false;
-      nativo.addEventListener('click', () => navigator.share({ title: titulo, url }).catch(() => {}));
+      nativo.addEventListener('click', () => navigator.share({ title: titulo, url: `${url}?utm_source=compartilhar` }).catch(() => {}));
     }
   });
 }
@@ -256,6 +259,7 @@ async function montarNoNavegador() {
     const q = new URLSearchParams(location.search).get('q') || '';
     const c = await ctx();
     const lista = q ? await getPosts({ q, limit: 30 }) : [];
+    if (q) registrarBusca(q, lista.length);
     main.innerHTML = paginaLista(c, { titulo: q ? `“${q}”` : 'Buscar', descricao: `${lista.length} resultado${lista.length === 1 ? '' : 's'}`, posts: lista, vazio: q ? 'Nada encontrado. Tente outra palavra.' : 'Digite algo na busca.' });
     document.title = `Busca: ${q} · CowTalk News`;
     return;
@@ -291,6 +295,7 @@ async function iniciar() {
   dialogos();
   transicoes();
   await montarNoNavegador();
+  registrarVisita();
   trilho();
   compartilhar();
   carregarMais();
