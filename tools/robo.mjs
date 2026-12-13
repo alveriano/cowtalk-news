@@ -1,6 +1,8 @@
 // Robô de pauta do CowTalk News.
 //   node tools/robo.mjs recentes                 → JSON das últimas notícias (para não repetir pauta)
-//   node tools/robo.mjs capa <slug> <rótulo> <número> <frase>   → gera site/img/posts/capa-<slug>.webp
+//   node tools/robo.mjs fotos "<termos>" [quantas]   → busca fotos de licença livre para a capa (com miniaturas para olhar)
+//   node tools/robo.mjs foto <id> <slug>              → baixa a foto escolhida como capa e devolve imagem_url e imagem_credito
+//   node tools/robo.mjs capa <slug> <rótulo> <número> <frase>   → capa tipográfica (reserva, quando não houver foto boa)
 //   node tools/robo.mjs publicar <arquivo.json>  → confere e publica [{...post}] pelo robô do Supabase
 // A senha do robô fica em ~/.config/matrix-code/news-token e nunca é impressa nem enviada ao GitHub.
 import { readFile, access } from 'node:fs/promises';
@@ -24,7 +26,21 @@ async function get(path) {
 if (cmd === 'recentes') {
   const posts = await get('news_posts?select=slug,titulo,fonte_nome,fonte_url,categoria,tipo,publicado_em&order=publicado_em.desc&limit=80');
   const cats = await get('news_categorias?select=slug,nome&order=ordem');
-  console.log(JSON.stringify({ agora: new Date().toISOString(), categorias: cats, posts }, null, 1));
+  // quantas notícias cada categoria tem nos últimos 7 dias e quando saiu a última: ajuda a cobrir todas
+  const semana = Date.now() - 7 * 86400e3;
+  const por_categoria = cats.map((c) => {
+    const d = posts.filter((p) => p.categoria === c.slug);
+    return { categoria: c.slug, ultimos_7_dias: d.filter((p) => new Date(p.publicado_em) > semana).length, ultima: d[0]?.publicado_em || null };
+  });
+  console.log(JSON.stringify({ agora: new Date().toISOString(), categorias: cats, por_categoria, posts }, null, 1));
+} else if (cmd === 'fotos') {
+  const { buscar } = await import('./fotos.mjs');
+  if (!args[0]) sair('uso: fotos "<termos>" [quantas]');
+  console.log(JSON.stringify(await buscar(args[0], Number(args[1]) || 8), null, 1));
+} else if (cmd === 'foto') {
+  const { baixar } = await import('./fotos.mjs');
+  if (!args[0] || !args[1]) sair('uso: foto <id> <slug>');
+  try { console.log(JSON.stringify(await baixar(args[0], slugify(args[1])), null, 1)); } catch (e) { sair(e.message); }
 } else if (cmd === 'capa') {
   const [slug, rot, num, txt] = args;
   if (!slug || !rot || !num || !txt) sair('uso: capa <slug> <rótulo> <número> <frase>');
@@ -57,5 +73,5 @@ if (cmd === 'recentes') {
     console.log(`publicado: ${p.slug} (id ${await r.json()}) → https://alveriano.github.io/cowtalk-news/noticia/${p.slug}/`);
   }
 } else {
-  sair('comandos: recentes | capa | publicar');
+  sair('comandos: recentes | fotos | foto | capa | publicar');
 }

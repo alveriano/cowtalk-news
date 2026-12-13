@@ -60,7 +60,10 @@ const noticias = posts.filter((p) => p.tipo !== 'episodio' && !idsDest.has(p.id)
 const episodios = posts.filter((p) => p.tipo === 'episodio' && !idsDest.has(p.id)).slice(0, 10);
 await salvar('index.html', layout(ctx, {
   pagina: 'inicio', entrada: true,
-  corpo: paginaInicio(ctx, { destaques, ultimas: noticias.slice(0, PAGE_SIZE), episodios, temMais: noticias.length > PAGE_SIZE }),
+  corpo: paginaInicio(ctx, {
+    destaques, ultimas: noticias.slice(0, 6), episodios, temMais: noticias.length > 6,
+    porCategoria: cats.map((cat) => ({ cat, posts: posts.filter((p) => p.categoria === cat.slug).slice(0, 5) })).filter((c) => c.posts.length),
+  }),
   jsonld: { '@context': 'https://schema.org', '@type': 'WebSite', name: config.nome, url: SITE_URL },
 }));
 
@@ -91,6 +94,13 @@ for (const c of cats) {
   }));
 }
 
+// TODAS AS NOTÍCIAS
+const soNoticias = posts.filter((p) => p.tipo !== 'episodio');
+await salvar('noticias/index.html', layout(ctx, {
+  pagina: 'noticias', titulo: 'Todas as notícias', caminho: 'noticias/', descricao: `Todas as notícias do ${config.nome}, da mais nova para a mais antiga.`,
+  corpo: paginaLista(ctx, { titulo: 'Todas as notícias', descricao: 'Da mais nova para a mais antiga', posts: soNoticias.slice(0, PAGE_SIZE), temMais: soNoticias.length > PAGE_SIZE, filtro: { tipo: 'noticia' } }),
+}));
+
 // EPISÓDIOS, SOBRE, BUSCA, 404
 const eps = posts.filter((p) => p.tipo === 'episodio');
 await salvar('episodios/index.html', layout(ctx, {
@@ -109,7 +119,7 @@ await salvar('feed.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <atom:link href="${SITE_URL}feed.xml" rel="self" type="application/rss+xml"/>
 ${posts.slice(0, 40).map((p) => `<item><title>${xml(p.titulo)}</title><link>${SITE_URL}noticia/${p.slug}/</link><guid>${SITE_URL}noticia/${p.slug}/</guid><pubDate>${new Date(p.publicado_em).toUTCString()}</pubDate><description>${xml(p.resumo)}</description><content:encoded xmlns:content="http://purl.org/rss/1.0/modules/content/"><![CDATA[${md(p.conteudo)}]]></content:encoded></item>`).join('\n')}
 </channel></rss>`);
-const urls = ['', 'episodios/', 'sobre/', ...cats.map((c) => `categoria/${c.slug}/`), ...posts.map((p) => `noticia/${p.slug}/`)];
+const urls = ['', 'noticias/', 'episodios/', 'sobre/', ...cats.map((c) => `categoria/${c.slug}/`), ...posts.map((p) => `noticia/${p.slug}/`)];
 await salvar('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map((u) => `<url><loc>${SITE_URL}${u}</loc></url>`).join('\n')}

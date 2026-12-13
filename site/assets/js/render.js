@@ -187,6 +187,7 @@ function footer(ctx) {
     <nav class="rodape-nav" aria-label="Seções">
       <h2>Seções</h2>
       <a href="${ctx.base}">Início</a>
+      <a href="${ctx.base}noticias/">Todas as notícias</a>
       <a href="${ctx.base}episodios/">Episódios do CowTalk</a>
       ${ctx.cats.map((c) => `<a href="${urlCat(ctx, c.slug)}">${esc(c.nome)}</a>`).join('')}
     </nav>
@@ -275,7 +276,26 @@ ${dialogos(ctx)}
 }
 
 // ---------- Páginas ----------
-export function paginaInicio(ctx, { destaques, ultimas, episodios, temMais }) {
+// um bloco por categoria: a notícia mais recente em destaque e as seguintes em lista
+function blocoCategoria(ctx, c, lista) {
+  const [lider, ...resto] = lista;
+  return `<section class="secao secao--cat" id="cat-${esc(c.slug)}" aria-labelledby="t-cat-${esc(c.slug)}">
+  <div class="secao-topo">
+    <h2 class="secao-titulo" id="t-cat-${esc(c.slug)}"><a href="${urlCat(ctx, c.slug)}">${esc(c.nome)}</a></h2>
+    <a class="link-mais" href="${urlCat(ctx, c.slug)}">Ver tudo em ${esc(c.nome)} ${ICO.seta}</a>
+  </div>
+  <div class="cat-bloco${resto.length ? '' : ' cat-bloco--so'}">
+    ${card(ctx, lider, { classe: 'card--lider' })}
+    ${resto.length ? `<div class="cat-lista">${resto.map((p) => `<article class="item" data-id="${p.id}">
+      <a class="card-link" href="${urlPost(ctx, p)}" aria-label="${esc(p.titulo)}"></a>
+      ${media(ctx, p, { sizes: '140px' })}
+      <div class="item-corpo"><time datetime="${esc(p.publicado_em)}">${fmtDataCurta(p.publicado_em)}</time><h3>${esc(p.titulo)}</h3></div>
+    </article>`).join('')}</div>` : ''}
+  </div>
+</section>`;
+}
+
+export function paginaInicio(ctx, { destaques, ultimas, episodios, temMais, porCategoria = [] }) {
   const [principal, ...lado] = destaques;
   const hoje = hojeExtenso();
   const hero = principal ? `<section class="hero" data-entrada>
@@ -314,11 +334,15 @@ ${indicadores(ctx)}
 ${hero}
 ${eps}
 <section class="secao" aria-labelledby="t-ultimas">
-  <div class="secao-topo"><h2 class="secao-titulo" id="t-ultimas">Últimas notícias</h2></div>
+  <div class="secao-topo"><h2 class="secao-titulo" id="t-ultimas">Últimas notícias</h2>${temMais ? `<a class="link-mais" href="${ctx.base}noticias/">Todas as notícias ${ICO.seta}</a>` : ''}</div>
   <div class="novas" data-novas hidden></div>
   <div class="grade" data-grade data-newest="${esc(newest)}" data-filtro='{"tipo":"noticia"}' data-excluir="${destaques.map((p) => p.id).join(',')}">${cards(ctx, ultimas)}</div>
-  ${temMais ? `<div class="mais"><button class="btn" type="button" data-carregar>Carregar mais notícias</button></div>` : ''}
-</section>`;
+</section>
+${porCategoria.length ? `<nav class="editorias" aria-label="Notícias por categoria">
+  <span class="rotulo">Por categoria</span>
+  <div class="editorias-lista">${porCategoria.map(({ cat }) => `<a class="chip-cat" href="#cat-${esc(cat.slug)}">${esc(cat.nome)}</a>`).join('')}</div>
+</nav>
+${porCategoria.map(({ cat, posts }) => blocoCategoria(ctx, cat, posts)).join('\n')}` : ''}`;
 }
 
 export function paginaLista(ctx, { titulo, descricao, posts, temMais, filtro, vazio }) {

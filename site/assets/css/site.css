@@ -398,3 +398,34 @@ html[data-entrada] .hero-item:nth-of-type(n + 4) { animation: sobe-pouco 450ms v
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   .progresso { animation: none; display: none; }
 }
+
+/* ---------- Notícias por categoria ---------- */
+.editorias { display: flex; align-items: center; gap: 14px; margin-top: 56px; padding: 14px 0; border-top: 1px solid var(--linha); border-bottom: 1px solid var(--linha); }
+.editorias .rotulo { flex: none; margin: 0; }
+.editorias-lista { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-right: calc(var(--pad) * -1); padding-right: var(--pad); }
+.editorias-lista::-webkit-scrollbar { display: none; }
+.chip-cat { flex: none; display: inline-flex; align-items: center; height: 36px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--linha-forte); font-size: 14px; font-weight: 500; color: var(--texto); transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, transform 160ms var(--ease-out); }
+.chip-cat:active { transform: scale(0.97); }
+.secao--cat { scroll-margin-top: 90px; }
+.secao--cat .secao-titulo a { color: inherit; }
+.cat-bloco { display: grid; gap: 28px; }
+.card--lider .card-titulo { font-size: clamp(22px, 2.4vw, 28px); line-height: 1.15; }
+.card--lider .media { aspect-ratio: 16 / 9; }
+.cat-lista { display: grid; align-content: start; }
+.item { position: relative; display: grid; grid-template-columns: 128px 1fr; gap: 16px; padding: 16px 0; border-top: 1px solid var(--linha); align-items: start; }
+.item:first-child { border-top: 0; padding-top: 0; }
+.item .media { border-radius: var(--raio-sm); aspect-ratio: 4 / 3; }
+.item-corpo { display: grid; gap: 6px; }
+.item-corpo time { font-size: 12.5px; color: var(--texto-3); }
+.item h3 { font-size: 17px; line-height: 1.25; transition: color 200ms ease; }
+@media (min-width: 900px) {
+  .cat-bloco { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 40px; }
+  .cat-bloco--so { grid-template-columns: minmax(0, 1fr); max-width: 760px; }
+  .cat-lista { border-left: 1px solid var(--linha); padding-left: 32px; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .chip-cat:hover { background: var(--sup-2); border-color: var(--ouro); color: var(--ouro-claro); }
+  .item:hover h3, .secao--cat .secao-titulo a:hover { color: var(--ouro-claro); }
+  .item:hover .media img { transform: scale(1.03); }
+}
+.item .media img { transition: transform 600ms var(--ease-out); }
