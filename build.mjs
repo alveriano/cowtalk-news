@@ -1,5 +1,5 @@
 // Gera o site estático em dist/ a partir do Supabase. Uso: node build.mjs
-import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, rm, writeFile, readFile, readdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getConfig, getCats, getPosts } from './site/assets/js/api.js';
@@ -51,6 +51,20 @@ console.log(`${posts.length} publicações, ${cats.length} categorias`);
 
 await rm(DIST, { recursive: true, force: true });
 await cp(join(RAIZ, 'site'), DIST, { recursive: true });
+
+// cada publicação ganha um número de versão nos scripts e estilos, para o navegador nunca ficar com uma cópia velha
+{
+  const v = ctx.versao;
+  const pastaJs = join(DIST, 'assets/js');
+  for (const nome of (await readdir(pastaJs)).filter((n) => n.endsWith('.js'))) {
+    const arq = join(pastaJs, nome);
+    const txt = await readFile(arq, 'utf8');
+    await writeFile(arq, txt.replace(/((?:from\s*|import\s*\(\s*)['"]\.\/[\w-]+\.js)(['"])/g, `$1?v=${v}$2`));
+  }
+  const adm = join(DIST, 'admin/index.html');
+  const html = await readFile(adm, 'utf8');
+  await writeFile(adm, html.replace(/(\.\.\/assets\/(?:css|js)\/[\w-]+\.(?:css|js))"/g, `$1?v=${v}"`));
+}
 
 // INÍCIO
 const marcados = posts.filter((p) => p.destaque);
