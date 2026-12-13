@@ -81,6 +81,7 @@ function erroAmigavel(e) {
   const m = String(e?.message || e || '');
   if (e?.code === '23505' || /duplicate key/.test(m)) return 'Já existe uma notícia com esse endereço. Mude o endereço (slug).';
   if (/row-level security|permission denied|42501/.test(m)) return 'Sua conta não tem permissão para isso.';
+  if (/PGRST20[25]|schema cache/.test(m) || ['PGRST202', 'PGRST205'].includes(e?.code)) return 'O banco do CowTalk News ainda não foi configurado no Supabase. Assim que as tabelas forem criadas, o painel abre normalmente.';
   if (/Failed to fetch|NetworkError/.test(m)) return 'Sem conexão. Confira a internet e tente de novo.';
   if (/Invalid login credentials/.test(m)) return 'E-mail ou senha incorretos.';
   if (/Email not confirmed/.test(m)) return 'Confirme seu e-mail pelo link que enviamos antes de entrar.';
