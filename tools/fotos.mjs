@@ -97,7 +97,7 @@ export async function baixar(id, slug) {
   const reg = registro();
   reg[id] = [...new Set([...(reg[id] || []), slug])];
   writeFileSync(REGISTRO, JSON.stringify(reg, null, 1) + '\n');
-  const licenca = f.licenca.replace(/^cc/i, 'CC');
+  const licenca = /public domain|^pd/i.test(f.licenca) ? 'domínio público' : f.licenca.replace(/^cc/i, 'CC');
   const credito = /agência brasil|agencia brasil/i.test(f.autor)
     ? `Foto: ${f.autor} (${licenca})`
     : `Foto: ${f.autor} / Wikimedia Commons (${licenca})`;
