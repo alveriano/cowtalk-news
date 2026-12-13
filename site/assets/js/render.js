@@ -201,7 +201,7 @@ function footer(ctx) {
       <a href="${ctx.base}sobre/">Sobre</a>
       <a href="${ctx.base}privacidade/">Privacidade</a>
       <a href="${ctx.base}feed.xml">RSS</a>
-      <a href="${ctx.base}admin/" rel="nofollow">Painel</a>
+      <a href="${ctx.base}admin/" rel="nofollow" data-so-admin hidden>Painel admin</a>
     </nav>
   </div>
   <p class="rodape-fim">© ${new Date().getFullYear()} ${esc(ctx.config.nome)}</p>
@@ -228,6 +228,7 @@ function dialogos(ctx) {
     ${ctx.cats.map((c) => `<a href="${urlCat(ctx, c.slug)}">${esc(c.nome)}</a>`).join('')}
     <a href="${ctx.base}sobre/">Sobre</a>
     <a href="${ctx.base}conta/" data-conta-menu>Entrar ou criar conta</a>
+    <a href="${ctx.base}admin/" rel="nofollow" data-so-admin hidden>Painel admin</a>
   </nav>
   <div class="gaveta-social">${social(ctx)}</div>
 </dialog>

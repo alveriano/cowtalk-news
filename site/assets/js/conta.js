@@ -11,6 +11,7 @@ const VOLTA = new URL('conta/', SITE_URL).href; // para onde o link de "esqueci 
 
 let usuario = null;
 let ficha = null;            // linha de news_leitores
+let eAdmin = false;          // só quem está em news_admins vê o atalho do painel
 let salvos = new Set();      // ids das notícias salvas
 let depoisDeEntrar = null;   // ação que ficou esperando o login (ex.: salvar uma notícia)
 let recuperandoSenha = false;
@@ -55,15 +56,18 @@ function atualizarTopo() {
     }
   });
   $$('[data-conta-menu]').forEach((a) => { a.textContent = usuario ? 'Minha conta' : 'Entrar ou criar conta'; });
+  $$('[data-so-admin]').forEach((a) => { a.hidden = !eAdmin; });
 }
 
 async function carregarFicha() {
-  ficha = null; salvos = new Set();
+  ficha = null; salvos = new Set(); eAdmin = false;
   if (!usuario) return;
-  const [f, s] = await Promise.all([
+  const [f, s, a] = await Promise.all([
     sb.from('news_leitores').select('*').eq('id', usuario.id).maybeSingle(),
     sb.from('news_salvos').select('post_id'),
+    sb.rpc('news_is_admin'),
   ]);
+  eAdmin = a.data === true;
   ficha = f.data || null;
   salvos = new Set((s.data || []).map((r) => r.post_id));
 }
@@ -250,6 +254,11 @@ async function desenharPagina() {
       <h2>Olá, ${esc(primeiroNome() || 'leitor')}</h2>
       <p class="conta-email">${esc(usuario.email || '')}</p>
     </div>
+    ${eAdmin ? `<div class="conta-cartao conta-admin">
+      <h2>Painel admin</h2>
+      <p>Você é administrador do site. Publique e edite notícias, veja as estatísticas e os leitores.</p>
+      <a class="btn btn--ouro" href="${BASE}admin/">Abrir o painel admin</a>
+    </div>` : ''}
     <div class="conta-abas conta-abas--pagina" role="tablist" aria-label="Minha conta">
       <button type="button" role="tab" aria-selected="true" data-pag-aba="salvos">Salvos <span class="chip-n">${posts.length}</span></button>
       <button type="button" role="tab" aria-selected="false" data-pag-aba="dados">Meus dados</button>

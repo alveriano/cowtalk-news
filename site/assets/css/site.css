@@ -672,3 +672,5 @@ select.conta-entrada { appearance: auto; }
   .btn--perigo:hover { background: #2a120d; }
 }
 .conta-form[hidden], .conta-abas[hidden], [data-pag-painel][hidden] { display: none; }
+[data-so-admin][hidden] { display: none !important; }
+.conta-admin { border-color: color-mix(in oklab, var(--ouro) 45%, transparent); }
