@@ -15,7 +15,7 @@
 @media (prefers-reduced-motion: reduce) { .login-caixa { animation-name: some-nada; } }
 
 /* ---------- Estrutura ---------- */
-.adm-app { display: grid; min-height: 100dvh; grid-template-rows: auto 1fr; }
+.adm-app { display: grid; min-height: 100dvh; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
 .adm-lado { position: sticky; top: 0; z-index: 20; background: var(--sup); border-bottom: 1px solid var(--linha); padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 0; }
 .adm-lado-topo { display: flex; align-items: center; gap: 10px; padding: 4px 4px 8px; }
 .adm-lado-topo img { height: 30px; width: auto; }
@@ -28,7 +28,7 @@
 .adm-nav .ico { width: 18px; height: 18px; }
 .adm-main { padding: 24px var(--pad) 80px; max-width: 1180px; width: 100%; }
 @media (min-width: 1000px) {
-  .adm-app { grid-template-columns: 250px 1fr; grid-template-rows: none; }
+  .adm-app { grid-template-columns: 250px minmax(0, 1fr); grid-template-rows: none; }
   .adm-lado { height: 100dvh; border-bottom: 0; border-right: 1px solid var(--linha); padding: 20px 14px; display: flex; flex-direction: column; gap: 18px; }
   .adm-lado-topo { flex-direction: column; align-items: flex-start; gap: 14px; padding: 0 8px; }
   .adm-lado-topo img { height: 40px; }
