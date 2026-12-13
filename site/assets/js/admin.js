@@ -335,7 +335,7 @@ async function telaEditor(tela_, id) {
     if (error || !data) { tela.innerHTML = '<p class="adm-vazio">Essa notícia não existe mais. <a class="link-mais" href="#/noticias">Voltar</a></p>'; return; }
     post = data;
   }
-  const p = post || { titulo: '', slug: '', resumo: '', conteudo: '', categoria: st.cats[0]?.slug || null, tipo: 'noticia', imagem_url: '', imagem_alt: '', imagem_credito: '', autor: 'Redação CowTalk News', fonte_nome: '', fonte_url: '', episodio_url: '', destaque: false, status: 'rascunho', publicado_em: new Date().toISOString() };
+  const p = post || { titulo: '', slug: '', resumo: '', conteudo: '', categoria: st.cats[0]?.slug || null, tipo: 'noticia', imagem_url: '', imagem_alt: '', imagem_credito: '', autor: 'Redação CowTalk News', fonte_nome: '', fonte_url: '', episodio_url: '', quadro: '', destaque: false, status: 'rascunho', publicado_em: new Date().toISOString() };
   let slugManual = !!post;
   const chave = `cn-rascunho-${id || 'nova'}`;
 
@@ -380,6 +380,7 @@ async function telaEditor(tela_, id) {
           <div class="campo"><label for="f-cat">Categoria</label><select id="f-cat" name="categoria"><option value="">Sem categoria</option>${st.cats.map((c) => `<option value="${esc(c.slug)}">${esc(c.nome)}</option>`).join('')}</select></div>
         </div>
         <div class="campo" data-so-ep><label for="f-ep">Link do episódio <small>YouTube ou Spotify</small></label><input class="entrada" id="f-ep" name="episodio_url" type="url" inputmode="url" placeholder="https://"></div>
+        <div class="campo" data-so-ep><label for="f-quadro">Quadro do CowTalk <small>usado no filtro da página de episódios</small></label><select id="f-quadro" name="quadro"><option value="">Sem quadro</option>${(st.config.quadros || DEFAULT_CONFIG.quadros).map((q) => `<option value="${esc(q.slug)}">${esc(q.nome)}</option>`).join('')}</select></div>
         <div class="duas">
           <div class="campo"><label for="f-fonte">Fonte <small>opcional</small></label><input class="entrada" id="f-fonte" name="fonte_nome" maxlength="120" placeholder="Ex.: Cepea/Esalq-USP"></div>
           <div class="campo"><label for="f-fonte-url">Link da fonte</label><input class="entrada" id="f-fonte-url" name="fonte_url" type="url" inputmode="url" placeholder="https://"></div>
@@ -408,7 +409,7 @@ async function telaEditor(tela_, id) {
   let imagem = p.imagem_url;
 
   function preencher(d) {
-    for (const k of ['titulo', 'slug', 'resumo', 'conteudo', 'tipo', 'imagem_alt', 'imagem_credito', 'autor', 'fonte_nome', 'fonte_url', 'episodio_url']) f(k).value = d[k] ?? '';
+    for (const k of ['titulo', 'slug', 'resumo', 'conteudo', 'tipo', 'imagem_alt', 'imagem_credito', 'autor', 'fonte_nome', 'fonte_url', 'episodio_url', 'quadro']) f(k).value = d[k] ?? '';
     f('categoria').value = d.categoria || '';
     f('destaque').checked = !!d.destaque;
     f('publicado_em').value = paraLocal(d.publicado_em);
@@ -421,7 +422,7 @@ async function telaEditor(tela_, id) {
       conteudo: f('conteudo').value.replace(/\s+$/, ''), tipo: f('tipo').value, categoria: f('categoria').value || null,
       imagem_url: imagem, imagem_alt: f('imagem_alt').value.trim(), imagem_credito: f('imagem_credito').value.trim(),
       autor: f('autor').value.trim() || 'Redação CowTalk News', fonte_nome: f('fonte_nome').value.trim(), fonte_url: f('fonte_url').value.trim(),
-      episodio_url: f('episodio_url').value.trim(), destaque: f('destaque').checked, publicado_em: deLocal(f('publicado_em').value),
+      episodio_url: f('episodio_url').value.trim(), quadro: f('tipo').value === 'episodio' ? f('quadro').value : '', destaque: f('destaque').checked, publicado_em: deLocal(f('publicado_em').value),
     };
   }
   function desenharFoto() {
@@ -435,7 +436,7 @@ async function telaEditor(tela_, id) {
   function previa() {
     const d = coletar();
     $('[data-previa-card]', tela).innerHTML = card(ctx(), { id: 0, ...d, titulo: d.titulo || 'Título da notícia', resumo: d.resumo || 'A descrição aparece aqui.' });
-    $('[data-so-ep]', tela).hidden = d.tipo !== 'episodio';
+    tela.querySelectorAll('[data-so-ep]').forEach((el) => { el.hidden = d.tipo !== 'episodio'; });
     const cont = (n, max) => { const el = $(`[data-cont="${n}"]`, tela); const len = f(n).value.length; el.textContent = `${len}/${max}`; el.toggleAttribute('data-alerta', len > max * 0.9); };
     cont('titulo', 200); cont('resumo', 600);
   }
@@ -679,11 +680,13 @@ function telaSite(tela) {
       ${campo('email', 'E-mail de contato', 'type="email" autocapitalize="none"')}
     </section>
     <section class="cartao"><h2>Patrocínio</h2>
-      <p class="dica-cartao">Faixa do patrocinador que aparece na página inicial, nas listas e no fim de cada notícia.</p>
+      <p class="dica-cartao">Faixa do patrocinador: no topo da página inicial e das listas ela passa as mensagens abaixo; no fim de cada notícia mostra só a primeira.</p>
       <label class="interruptor"><input type="checkbox" name="pat_ativo" ${pat.ativo ? 'checked' : ''}> Mostrar a faixa no site</label>
       <div class="duas">${campoPat('marca', 'Marca', 'maxlength="40"')}${campoPat('botao', 'Texto do botão', 'maxlength="30"')}</div>
-      ${campoPat('titulo', 'Título', 'maxlength="80"')}
-      <div class="campo"><label for="p-texto">Texto <small>até 160 caracteres</small></label><textarea id="p-texto" name="pat_texto" rows="2" maxlength="160">${esc(pat.texto)}</textarea></div>
+      <div class="campo"><span class="campo-rotulo">Mensagens que passam na faixa <small>uma de cada vez, a cada 5 segundos, com a foto ao lado</small></span>
+        <div class="takes" data-takes></div>
+        <button class="btn btn--sutil" type="button" data-take-novo>Adicionar mensagem</button>
+      </div>
       <div class="duas">
         ${campoPat('link', 'Link do anúncio', 'type="url" inputmode="url" placeholder="https://…"')}
         <div class="campo"><span class="campo-rotulo">Logo do patrocinador</span><div class="cor-linha"><img class="logo-previa logo-previa--pat" data-pat-logo src="${esc(imgSrc(pat.logo_url, BASE))}" alt=""><label class="btn btn--sutil">Trocar logo<input type="file" accept="image/*" hidden data-pat-arq></label></div></div>
@@ -694,6 +697,60 @@ function telaSite(tela) {
   const form = $('[data-form]', tela);
   let logo = c.logo_url;
   let patLogo = pat.logo_url;
+  // mensagens ("takes") da faixa: título, texto e foto de cada uma
+  const takes = (pat.takes?.length ? pat.takes : [{ titulo: pat.titulo, texto: pat.texto, imagem: '' }]).map((t) => ({ titulo: t.titulo || '', texto: t.texto || '', imagem: t.imagem || '' }));
+  const caixaTakes = tela.querySelector('[data-takes]');
+  const botaoNovo = tela.querySelector('[data-take-novo]');
+  const desenharTakes = () => {
+    caixaTakes.innerHTML = takes.map((t, i) => `<div class="take" data-take="${i}">
+      <div class="take-foto">${t.imagem ? `<img src="${esc(imgSrc(t.imagem, BASE))}" alt="">` : '<span>Sem foto</span>'}<label class="btn btn--sutil">Trocar foto<input type="file" accept="image/*" hidden data-take-arq></label></div>
+      <div class="take-campos">
+        <input class="entrada" data-take-campo="titulo" maxlength="80" placeholder="Título da mensagem ${i + 1}" value="${esc(t.titulo)}" aria-label="Título da mensagem ${i + 1}">
+        <textarea class="entrada" data-take-campo="texto" rows="2" maxlength="160" placeholder="Texto (até 160 caracteres)" aria-label="Texto da mensagem ${i + 1}">${esc(t.texto)}</textarea>
+        <div class="take-acoes">
+          <button class="btn btn--sutil" type="button" data-take-mover="-1" ${i ? '' : 'disabled'}>Subir</button>
+          <button class="btn btn--sutil" type="button" data-take-mover="1" ${i < takes.length - 1 ? '' : 'disabled'}>Descer</button>
+          <button class="btn btn--sutil" type="button" data-take-tirar ${takes.length > 1 ? '' : 'disabled'}>Remover</button>
+        </div>
+      </div>
+    </div>`).join('');
+    botaoNovo.disabled = takes.length >= 6;
+  };
+  desenharTakes();
+  caixaTakes.addEventListener('input', (e) => {
+    const campo = e.target.dataset.takeCampo;
+    if (campo) takes[Number(e.target.closest('[data-take]').dataset.take)][campo] = e.target.value;
+  });
+  caixaTakes.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const i = Number(b.closest('[data-take]').dataset.take);
+    if (b.hasAttribute('data-take-tirar')) takes.splice(i, 1);
+    else if (b.dataset.takeMover) { const j = i + Number(b.dataset.takeMover); const tmp = takes[i]; takes[i] = takes[j]; takes[j] = tmp; }
+    else return;
+    st.sujo = true;
+    desenharTakes();
+  });
+  caixaTakes.addEventListener('change', async (e) => {
+    if (!e.target.matches('[data-take-arq]')) return;
+    const file = e.target.files[0];
+    if (!file) return;
+    const i = Number(e.target.closest('[data-take]').dataset.take);
+    try {
+      toast('Enviando foto…', 1500);
+      takes[i].imagem = await enviarImagem(file, 'site', `patrocinio-${i + 1}`, 1200);
+      st.sujo = true;
+      desenharTakes();
+    } catch (err) { toast(erroAmigavel(err), 4500); }
+  });
+  botaoNovo.addEventListener('click', () => {
+    if (takes.length >= 6) return;
+    takes.push({ titulo: '', texto: '', imagem: '' });
+    st.sujo = true;
+    desenharTakes();
+    const campos = caixaTakes.querySelectorAll('[data-take-campo="titulo"]');
+    campos[campos.length - 1]?.focus();
+  });
   $('[data-pat-arq]', tela).addEventListener('change', async (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -723,6 +780,10 @@ function telaSite(tela) {
     const patrocinio = { ativo: !!fd.pat_ativo, logo_url: patLogo };
     for (const k of Object.keys(fd)) if (k.startsWith('pat_')) { if (k !== 'pat_ativo') patrocinio[k.slice(4)] = fd[k].trim(); delete fd[k]; }
     if (patrocinio.ativo && !/^https?:\/\//i.test(patrocinio.link || '')) return toast('O link do patrocinador precisa começar com https://');
+    patrocinio.takes = takes.map((t) => ({ titulo: t.titulo.trim(), texto: t.texto.trim(), imagem: t.imagem })).filter((t) => t.titulo || t.texto);
+    if (patrocinio.ativo && !patrocinio.takes.length) return toast('Escreva pelo menos uma mensagem para a faixa do patrocinador.');
+    patrocinio.titulo = patrocinio.takes[0]?.titulo || '';
+    patrocinio.texto = patrocinio.takes[0]?.texto || '';
     if (!fd.nome.trim()) return toast('O site precisa de um nome.');
     const btn = $('button[type="submit"]', form);
     rotulo(btn, 'Salvando…');

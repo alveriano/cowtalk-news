@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getConfig, getCats, getPosts } from './site/assets/js/api.js';
 import { BASE, SITE_URL, PAGE_SIZE } from './site/assets/js/config.js';
-import { layout, paginaInicio, paginaLista, paginaPost, paginaSobre, pagina404, esc, absUrl, md } from './site/assets/js/render.js';
+import { layout, paginaInicio, paginaLista, paginaEpisodios, paginaPost, paginaSobre, pagina404, esc, absUrl, md } from './site/assets/js/render.js';
 
 const RAIZ = dirname(fileURLToPath(import.meta.url));
 const DIST = join(RAIZ, 'dist');
@@ -105,7 +105,7 @@ await salvar('noticias/index.html', layout(ctx, {
 const eps = posts.filter((p) => p.tipo === 'episodio');
 await salvar('episodios/index.html', layout(ctx, {
   pagina: 'episodios', titulo: 'Episódios do CowTalk', caminho: 'episodios/', descricao: 'O que rolou nas conversas do CowTalk Podcast.',
-  corpo: paginaLista(ctx, { titulo: 'Episódios do CowTalk', descricao: 'Do estúdio para o portal', posts: eps.slice(0, PAGE_SIZE), temMais: eps.length > PAGE_SIZE, filtro: { tipo: 'episodio' } }),
+  corpo: paginaEpisodios(ctx, { titulo: 'Episódios do CowTalk', descricao: 'Do estúdio para o portal', posts: eps }),
 }));
 await salvar('sobre/index.html', layout(ctx, { pagina: 'sobre', titulo: 'Sobre', caminho: 'sobre/', corpo: paginaSobre(ctx) }));
 await salvar('busca/index.html', layout(ctx, { pagina: 'busca', titulo: 'Busca', caminho: 'busca/', corpo: '<p class="vazio">Buscando…</p>' }));

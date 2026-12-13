@@ -77,6 +77,7 @@ export const ICO = {
   menu: I('<path d="M4 7h16M4 12h16M4 17h10"/>'),
   fechar: I('<path d="M6 6l12 12M18 6 6 18"/>'),
   play: I('<path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/>'),
+  pausa: I('<path d="M8 5.5v13M16 5.5v13" stroke-width="3"/>'),
   seta: I('<path d="M5 12h14M13 6l6 6-6 6"/>'),
   voltar: I('<path d="M19 12H5M11 6l-6 6 6 6"/>'),
   link: I('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'),
@@ -94,11 +95,12 @@ export const ICO = {
 
 // ---------- Peças ----------
 const catNome = (ctx, slug) => ctx.cats.find((c) => c.slug === slug)?.nome || '';
+export const quadroNome = (ctx, slug) => (ctx.config.quadros || []).find((q) => q.slug === slug)?.nome || '';
 export const urlPost = (ctx, p) => `${ctx.base}noticia/${p.slug}/`;
 export const urlCat = (ctx, slug) => `${ctx.base}categoria/${slug}/`;
 
 function pill(ctx, p, comLink = false) {
-  const nome = p.tipo === 'episodio' ? 'Episódio' : catNome(ctx, p.categoria);
+  const nome = p.tipo === 'episodio' ? (quadroNome(ctx, p.quadro) || 'Episódio') : catNome(ctx, p.categoria);
   if (!nome) return '';
   const cls = `pill${p.tipo === 'episodio' ? ' pill--ep' : ''}`;
   if (comLink && p.categoria && p.tipo !== 'episodio') return `<a class="${cls}" href="${urlCat(ctx, p.categoria)}">${esc(nome)}</a>`;
@@ -112,7 +114,7 @@ function media(ctx, p, { sizes = '(min-width: 1100px) 33vw, 100vw', eager = fals
 }
 
 export function card(ctx, p, { classe = '' } = {}) {
-  return `<article class="card ${classe}" data-id="${p.id}" data-publicado="${esc(p.publicado_em)}">
+  return `<article class="card ${classe}" data-id="${p.id}" data-publicado="${esc(p.publicado_em)}"${p.tipo === 'episodio' ? ` data-quadro="${esc(p.quadro || '')}" data-assunto="${esc(p.categoria || '')}"` : ''}>
   <a class="card-link" href="${urlPost(ctx, p)}" aria-label="${esc(p.titulo)}"></a>
   ${media(ctx, p)}
   ${p.tipo === 'episodio' ? `<span class="card-play" aria-hidden="true">${ICO.play}</span>` : ''}
@@ -276,20 +278,45 @@ ${dialogos(ctx)}
 }
 
 // faixa do patrocinador (editável no painel, em Configurações do site)
+// no topo e nas listas, as mensagens ("takes") passam uma de cada vez, com a foto ao lado
 export function faixaPatrocinio(ctx, onde = '') {
   const f = ctx.config.patrocinio;
   if (!f?.ativo || !f.link || !seguro(f.link)) return '';
   const logo = imgSrc(f.logo_url, ctx.base);
-  return `<aside class="patrocinio${onde ? ` patrocinio--${onde}` : ''}" aria-label="Patrocínio">
-  <a class="patrocinio-link" href="${esc(f.link)}" target="_blank" rel="sponsored noopener" data-ev="patrocinio:${esc(f.marca || 'patrocinador')}">
+  const logoHtml = logo ? `<img class="patrocinio-logo" src="${esc(logo)}" alt="${esc(f.marca || '')}" loading="${onde === 'artigo' ? 'lazy' : 'eager'}" decoding="async">` : `<strong class="patrocinio-marca">${esc(f.marca || '')}</strong>`;
+  const botao = f.botao ? `<span class="patrocinio-botao">${esc(f.botao)} ${ICO.seta}</span>` : '';
+  const abre = `<a class="patrocinio-link" href="${esc(f.link)}" target="_blank" rel="sponsored noopener" data-ev="patrocinio:${esc(f.marca || 'patrocinador')}">`;
+  const takes = (Array.isArray(f.takes) ? f.takes : []).filter((t) => t && (t.titulo || t.texto));
+  const texto = (t) => `${t.titulo ? `<strong>${esc(t.titulo)}</strong>` : ''}${t.texto ? `<span>${esc(t.texto)}</span>` : ''}`;
+
+  if (onde === 'artigo' || !takes.length) {
+    const t = takes[0] || f;
+    return `<aside class="patrocinio${onde ? ` patrocinio--${onde}` : ''}" aria-label="Patrocínio">
+  ${abre}
     <span class="patrocinio-selo">Patrocínio</span>
-    ${logo ? `<img class="patrocinio-logo" src="${esc(logo)}" alt="${esc(f.marca || '')}" loading="${onde === 'topo' ? 'eager' : 'lazy'}" decoding="async">` : `<strong class="patrocinio-marca">${esc(f.marca || '')}</strong>`}
-    <span class="patrocinio-texto">
-      ${f.titulo ? `<strong>${esc(f.titulo)}</strong>` : ''}
-      ${f.texto ? `<span>${esc(f.texto)}</span>` : ''}
-    </span>
-    ${f.botao ? `<span class="patrocinio-botao">${esc(f.botao)} ${ICO.seta}</span>` : ''}
+    ${logoHtml}
+    <span class="patrocinio-texto">${texto(t)}</span>
+    ${botao}
   </a>
+</aside>`;
+  }
+
+  const primeiraFoto = takes.find((t) => t.imagem)?.imagem;
+  const fotos = primeiraFoto ? takes.map((t, i) => `<img class="${i ? '' : 'on'}" src="${esc(imgSrc(t.imagem || primeiraFoto, ctx.base))}" alt="" sizes="(min-width: 760px) 44vw, 100vw" ${i ? 'loading="lazy"' : ''} decoding="async">`).join('') : '';
+  const varios = takes.length > 1;
+  return `<aside class="patrocinio patrocinio--${onde || 'topo'} patrocinio--rotativo${fotos ? '' : ' patrocinio--sem-foto'}" aria-label="Patrocínio" data-pat>
+  ${abre}
+    <span class="pat-corpo">
+      <span class="pat-cabeca">${logoHtml}<span class="patrocinio-selo">Patrocínio</span></span>
+      <span class="pat-takes">${takes.map((t, i) => `<span class="pat-take patrocinio-texto${i ? '' : ' on'}"${i ? ' aria-hidden="true"' : ''}>${texto(t)}</span>`).join('')}</span>
+      ${botao}
+    </span>
+    ${fotos ? `<span class="pat-fotos" aria-hidden="true">${fotos}</span>` : ''}
+  </a>
+  ${varios ? `<div class="pat-ctrl">
+    <div class="pat-barras">${takes.map((t, i) => `<button class="pat-barra${i ? '' : ' on'}" type="button" data-pat-ir="${i}" aria-label="Mensagem ${i + 1} de ${takes.length}"${i ? '' : ' aria-current="true"'}><i></i></button>`).join('')}</div>
+    <button class="pat-pausa" type="button" data-pat-pausa aria-label="Pausar as mensagens">${ICO.pausa}${ICO.play}</button>
+  </div>` : ''}
 </aside>`;
 }
 
@@ -362,6 +389,37 @@ ${porCategoria.length ? `<nav class="editorias" aria-label="Notícias por catego
   <div class="editorias-lista">${porCategoria.map(({ cat }) => `<a class="chip-cat" href="#cat-${esc(cat.slug)}">${esc(cat.nome)}</a>`).join('')}</div>
 </nav>
 ${porCategoria.map(({ cat, posts }) => blocoCategoria(ctx, cat, posts)).join('\n')}` : ''}`;
+}
+
+// página de episódios: todos os episódios na página, com filtro por quadro e por assunto
+export function paginaEpisodios(ctx, { titulo, descricao, posts }) {
+  const conta = (campo, slug) => posts.filter((p) => (p[campo] || '') === slug).length;
+  const quadros = (ctx.config.quadros || []).map((q) => ({ ...q, n: conta('quadro', q.slug) })).filter((q) => q.n);
+  const assuntos = ctx.cats.map((c) => ({ slug: c.slug, nome: c.nome, n: conta('categoria', c.slug) })).filter((c) => c.n);
+  const grupo = (nome, chave, itens) => `<div class="filtro-grupo" role="group" aria-labelledby="f-${chave}">
+    <span class="filtro-rotulo" id="f-${chave}">${nome}</span>
+    <div class="filtro-chips">
+      <button class="chip-cat" type="button" data-filtro="${chave}" data-valor="" aria-pressed="true">Todos <span class="chip-n">${posts.length}</span></button>
+      ${itens.map((i) => `<button class="chip-cat" type="button" data-filtro="${chave}" data-valor="${esc(i.slug)}" aria-pressed="false">${esc(i.nome)} <span class="chip-n">${i.n}</span></button>`).join('')}
+    </div>
+  </div>`;
+  return `<header class="lista-topo">
+  <p class="rotulo">${esc(descricao || '')}</p>
+  <h1 class="lista-titulo">${esc(titulo)}</h1>
+</header>
+${faixaPatrocinio(ctx, 'lista')}
+<section class="secao" data-episodios>
+  <div class="filtros">
+    ${quadros.length > 1 ? grupo('Quadro', 'quadro', quadros) : ''}
+    ${assuntos.length > 1 ? grupo('Assunto', 'assunto', assuntos) : ''}
+    <p class="filtro-total" aria-live="polite" data-filtro-total>${posts.length} episódios</p>
+  </div>
+  <div class="grade grade--eps">${cards(ctx, posts)}</div>
+  <div class="filtro-vazio" data-filtro-vazio hidden>
+    <p>Nenhum episódio com esses filtros ainda.</p>
+    <button class="btn" type="button" data-filtro-limpar>Ver todos os episódios</button>
+  </div>
+</section>`;
 }
 
 export function paginaLista(ctx, { titulo, descricao, posts, temMais, filtro, vazio }) {

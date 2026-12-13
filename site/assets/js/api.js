@@ -1,7 +1,7 @@
 // Leitura pública do Supabase (REST). Funciona no navegador e no Node (build).
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
 
-const CAMPOS = 'id,slug,titulo,resumo,categoria,tipo,imagem_url,imagem_alt,imagem_credito,autor,destaque,publicado_em,episodio_url';
+const CAMPOS = 'id,slug,titulo,resumo,categoria,tipo,imagem_url,imagem_alt,imagem_credito,autor,destaque,publicado_em,episodio_url,quadro';
 
 async function rest(path) {
   const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: { apikey: SUPABASE_KEY, Accept: 'application/json' } });
@@ -23,6 +23,15 @@ export const DEFAULT_CONFIG = {
   email: '',
   rodape: 'CowTalk News é o portal de notícias do CowTalk Podcast.',
   indicadores: [],
+  // quadros do CowTalk (o filtro da página de episódios mostra só os que têm episódio)
+  quadros: [
+    { slug: 'podcast', nome: 'CowTalk Podcast' },
+    { slug: 'science', nome: 'CowTalk Science' },
+    { slug: 'agroleite', nome: 'Agroleite 2026' },
+    { slug: 'rumencast', nome: 'RumenCast' },
+    { slug: 'qualy-calf', nome: 'Qualy&Calf' },
+    { slug: 'cowmedcast', nome: 'CowmedCast' },
+  ],
   patrocinio: {
     ativo: true,
     marca: 'Cowmed',
@@ -31,6 +40,14 @@ export const DEFAULT_CONFIG = {
     botao: 'Conheça a Cowmed',
     link: 'https://www.cowmed.com.br/?utm_source=cowtalk-news&utm_medium=faixa',
     logo_url: 'img/patrocinio-cowmed.webp',
+    // mensagens que passam na faixa do topo, uma de cada vez
+    takes: [
+      { titulo: 'Monitore seu rebanho 100% do tempo', texto: 'Coleiras inteligentes acompanham cada vaca, dia e noite, e transformam o comportamento em alertas no celular.', imagem: 'img/patrocinio/cowmed-1-coleiras.webp' },
+      { titulo: 'O cio na melhor hora de inseminar', texto: 'O alerta chega no momento certo, inclusive quando o cio acontece de madrugada.', imagem: 'img/patrocinio/cowmed-2-cio.webp' },
+      { titulo: 'Saúde antes dos sintomas', texto: 'Detecção precoce de doenças, com os alertas classificados em 4 níveis.', imagem: 'img/patrocinio/cowmed-3-saude.webp' },
+      { titulo: 'Nutrição na medida certa', texto: 'Saiba quantas vezes cada lote se alimenta e ajuste a dieta com mais precisão.', imagem: 'img/patrocinio/cowmed-4-nutricao.webp' },
+      { titulo: 'Mais de 1.400 fazendas conectadas', texto: 'Mais de 1 milhão de vacas monitoradas com tecnologia 100% brasileira, há 16 anos.', imagem: 'img/patrocinio/cowmed-5-fazendas.webp' },
+    ],
   },
 };
 

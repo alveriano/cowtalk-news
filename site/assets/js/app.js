@@ -289,6 +289,84 @@ async function montarNoNavegador() {
   } catch { /* fica a página 404 */ }
 }
 
+// ---------- Faixa do patrocinador: mensagens que passam ----------
+// o tempo de cada mensagem é a própria barra de progresso (CSS); quando ela termina, passa para a próxima
+function patrocinio() {
+  $$('[data-pat]').forEach((el) => {
+    const barras = $$('.pat-barra', el);
+    if (barras.length < 2 || el.dataset.patPronto) return;
+    el.dataset.patPronto = '1';
+    const takes = $$('.pat-take', el);
+    const fotos = $$('.pat-fotos img', el);
+    const btn = $('[data-pat-pausa]', el);
+    let atual = 0;
+    let pausado = reduz.matches; // quem pede menos movimento vê a faixa parada e passa as mensagens quando quiser
+    const ir = (n) => {
+      atual = (n + takes.length) % takes.length;
+      takes.forEach((t, k) => { t.classList.toggle('on', k === atual); t.toggleAttribute('aria-hidden', k !== atual); });
+      fotos.forEach((f, k) => f.classList.toggle('on', k === atual));
+      barras.forEach((b, k) => {
+        b.classList.remove('on');
+        b.classList.toggle('feita', k < atual);
+        b.toggleAttribute('aria-current', k === atual);
+      });
+      void barras[atual].offsetWidth; // reinicia a barra mesmo se for a mesma
+      barras[atual].classList.add('on');
+    };
+    const marcar = () => {
+      el.classList.toggle('pausado', pausado);
+      btn.setAttribute('aria-label', pausado ? 'Continuar as mensagens' : 'Pausar as mensagens');
+    };
+    barras.forEach((b, k) => {
+      b.addEventListener('click', () => ir(k));
+      b.firstElementChild.addEventListener('animationend', () => { if (k === atual) ir(atual + 1); });
+    });
+    btn.addEventListener('click', () => { pausado = !pausado; marcar(); });
+    if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => el.classList.toggle('fora', !e.isIntersecting)).observe(el);
+    document.addEventListener('visibilitychange', () => el.classList.toggle('oculta', document.hidden));
+    marcar();
+  });
+}
+
+// ---------- Episódios: filtro por quadro e por assunto ----------
+function filtrosEpisodios() {
+  const caixa = $('[data-episodios]');
+  if (!caixa) return;
+  const cardsEp = $$('.grade--eps .card', caixa);
+  const botoes = $$('[data-filtro]', caixa);
+  const total = $('[data-filtro-total]', caixa);
+  const vazio = $('[data-filtro-vazio]', caixa);
+  const url = new URL(location.href);
+  const escolha = { quadro: url.searchParams.get('quadro') || '', assunto: url.searchParams.get('assunto') || '' };
+  for (const k of Object.keys(escolha)) if (escolha[k] && !botoes.some((b) => b.dataset.filtro === k && b.dataset.valor === escolha[k])) escolha[k] = '';
+  const passa = (c, ignorar) => Object.entries(escolha).every(([k, v]) => k === ignorar || !v || c.dataset[k] === v);
+  const aplicar = () => {
+    let n = 0;
+    cardsEp.forEach((c) => { const ok = passa(c); c.hidden = !ok; if (ok) n++; });
+    botoes.forEach((b) => {
+      const k = b.dataset.filtro;
+      b.setAttribute('aria-pressed', String(escolha[k] === b.dataset.valor));
+      // o número de cada opção já leva em conta o outro filtro
+      const qtd = cardsEp.filter((c) => passa(c, k) && (!b.dataset.valor || c.dataset[k] === b.dataset.valor)).length;
+      $('.chip-n', b).textContent = qtd;
+      b.disabled = !qtd && escolha[k] !== b.dataset.valor;
+    });
+    total.textContent = `${n} episódio${n === 1 ? '' : 's'}`;
+    vazio.hidden = n > 0;
+    const u = new URL(location.href);
+    for (const [k, v] of Object.entries(escolha)) v ? u.searchParams.set(k, v) : u.searchParams.delete(k);
+    history.replaceState(history.state, '', u);
+  };
+  caixa.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-filtro]');
+    if (b) { escolha[b.dataset.filtro] = b.dataset.valor; aplicar(); return; }
+    if (e.target.closest('[data-filtro-limpar]')) { escolha.quadro = ''; escolha.assunto = ''; aplicar(); }
+  });
+  aplicar();
+  // no celular as opções rolam de lado: mostra a escolhida quando a página abre com filtro no link
+  $$('[aria-pressed="true"]', caixa).forEach((b) => { if (b.dataset.valor) b.parentElement.scrollLeft = b.offsetLeft - b.parentElement.offsetLeft - 16; });
+}
+
 // ---------- Início ----------
 async function iniciar() {
   topo();
@@ -297,6 +375,8 @@ async function iniciar() {
   await montarNoNavegador();
   registrarVisita();
   trilho();
+  patrocinio();
+  filtrosEpisodios();
   compartilhar();
   carregarMais();
   novidades();

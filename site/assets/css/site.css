@@ -434,24 +434,7 @@ html[data-entrada] .hero-item:nth-of-type(n + 4) { animation: sobe-pouco 450ms v
 .patrocinio { --pat: #8cc63f; margin: 48px 0 8px; }
 .patrocinio--artigo { max-width: 760px; margin: 40px auto 0; }
 .patrocinio--lista { margin: 8px 0 0; }
-/* versão de destaque, no topo da página inicial, antes da manchete */
 .patrocinio--topo { margin: 18px 0 0; }
-.patrocinio--topo .patrocinio-link { grid-template-columns: 1fr auto; gap: 12px 16px; padding: 28px 18px 18px; }
-.patrocinio--topo .patrocinio-texto { grid-column: 1 / -1; }
-.patrocinio--topo .patrocinio-logo { width: 150px; }
-.patrocinio--topo .patrocinio-botao { grid-column: 1 / -1; justify-self: stretch; justify-content: center; }
-.patrocinio--topo .patrocinio-link {
-  border-color: color-mix(in oklab, var(--pat) 40%, transparent);
-  background:
-    radial-gradient(90% 160% at 0% 50%, color-mix(in oklab, var(--pat) 22%, transparent), transparent 60%),
-    radial-gradient(60% 120% at 100% 50%, color-mix(in oklab, var(--pat) 10%, transparent), transparent 70%),
-    var(--sup);
-  box-shadow: 0 0 0 1px color-mix(in oklab, var(--pat) 12%, transparent), 0 18px 40px -24px color-mix(in oklab, var(--pat) 55%, transparent);
-}
-.patrocinio--topo .patrocinio-selo { color: var(--pat); }
-.patrocinio--topo .patrocinio-texto strong { font-size: 22px; }
-.patrocinio--topo .patrocinio-texto span { font-size: 15.5px; }
-.patrocinio--topo .patrocinio-botao { min-height: 48px; padding: 0 22px; font-size: 15px; }
 .patrocinio-link {
   position: relative; display: grid; grid-template-columns: 1fr; gap: 14px; align-items: center;
   padding: 26px 20px 20px; border: 1px solid var(--linha); border-radius: var(--raio);
@@ -481,11 +464,6 @@ html[data-entrada] .hero-item:nth-of-type(n + 4) { animation: sobe-pouco 450ms v
   .patrocinio-link { grid-template-columns: auto 1fr auto; gap: 28px; padding: 24px 28px; }
   .patrocinio-logo { width: 190px; }
   .patrocinio-botao { justify-self: end; }
-  .patrocinio--topo .patrocinio-link { grid-template-columns: auto 1fr auto; padding: 30px 36px; gap: 36px; }
-  .patrocinio--topo .patrocinio-texto, .patrocinio--topo .patrocinio-botao { grid-column: auto; }
-  .patrocinio--topo .patrocinio-botao { justify-self: end; }
-  .patrocinio--topo .patrocinio-logo { width: 240px; }
-  .patrocinio--topo .patrocinio-texto strong { font-size: 26px; }
 }
 @media (hover: hover) and (pointer: fine) {
   .patrocinio-link:hover { border-color: color-mix(in oklab, var(--pat) 45%, transparent); }
@@ -493,4 +471,131 @@ html[data-entrada] .hero-item:nth-of-type(n + 4) { animation: sobe-pouco 450ms v
 }
 @media (prefers-reduced-motion: reduce) {
   .patrocinio-botao svg { transition: none; }
+}
+
+/* faixa com mensagens que passam (topo e listas) */
+.patrocinio--rotativo { position: relative; }
+.patrocinio--rotativo .patrocinio-link {
+  grid-template-columns: 1fr; gap: 0; padding: 0; overflow: hidden; isolation: isolate;
+  border-color: color-mix(in oklab, var(--pat) 40%, transparent);
+  background:
+    radial-gradient(90% 160% at 0% 50%, color-mix(in oklab, var(--pat) 20%, transparent), transparent 60%),
+    var(--sup);
+  box-shadow: 0 18px 40px -26px color-mix(in oklab, var(--pat) 60%, transparent);
+}
+.pat-corpo { display: grid; gap: 12px; align-content: center; padding: 18px 18px 20px; min-width: 0; }
+.pat-cabeca { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.patrocinio--rotativo .patrocinio-selo { position: static; color: var(--pat); }
+.patrocinio--rotativo .patrocinio-logo { width: 140px; }
+.pat-takes { display: grid; }
+.pat-take {
+  grid-area: 1 / 1; align-content: start;
+  opacity: 0; transform: translateY(8px);
+  transition: opacity 220ms ease, transform 220ms var(--ease-out);
+}
+.pat-take.on { opacity: 1; transform: none; transition: opacity 420ms ease 160ms, transform 560ms var(--ease-out) 160ms; }
+.patrocinio--rotativo .patrocinio-texto strong { font-size: 21px; }
+.patrocinio--rotativo .patrocinio-texto span { font-size: 15px; }
+.patrocinio--rotativo .patrocinio-botao { justify-self: stretch; justify-content: center; min-height: 46px; font-size: 15px; }
+
+/* fotos: troca com fade e um zoom lento contínuo, como um vídeo curto */
+.pat-fotos {
+  position: relative; display: block; align-self: stretch; order: -1; height: 168px; overflow: hidden; background: #0b0f08;
+  -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent); mask-image: linear-gradient(to bottom, #000 62%, transparent);
+}
+.pat-fotos img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  opacity: 0; transition: opacity 900ms ease;
+  animation: pat-zoom 16s ease-in-out infinite alternate;
+}
+.pat-fotos img:nth-child(even) { animation-direction: alternate-reverse; transform-origin: 30% 40%; }
+.pat-fotos img.on { opacity: 1; }
+@keyframes pat-zoom { from { transform: scale(1); } to { transform: scale(1.1); } }
+
+/* barras de progresso no estilo stories + pausar */
+.pat-ctrl {
+  position: absolute; top: 6px; left: 10px; right: 6px; z-index: 2;
+  display: flex; align-items: center; gap: 4px;
+}
+.pat-barras { flex: 1; display: flex; gap: 4px; }
+.pat-barra { flex: 1; padding: 10px 0; background: none; border: 0; cursor: pointer; }
+.pat-barra i {
+  display: block; height: 3px; border-radius: 3px; overflow: hidden;
+  background: rgb(255 255 255 / 0.32); box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+}
+.pat-barra i::after {
+  content: ''; display: block; height: 100%; background: #fff;
+  transform: scaleX(0); transform-origin: left;
+}
+.pat-barra.feita i::after { transform: scaleX(1); }
+.pat-barra.on i::after { animation: pat-tempo 5.5s linear forwards; }
+@keyframes pat-tempo { to { transform: scaleX(1); } }
+.pat-pausa {
+  flex: none; display: grid; place-items: center; width: 34px; height: 34px; padding: 0;
+  border: 0; border-radius: 50%; background: rgb(0 0 0 / 0.35); color: #fff; cursor: pointer;
+}
+.pat-pausa .ico { width: 14px; height: 14px; }
+.pat-pausa .ico:last-child, .patrocinio.pausado .pat-pausa .ico:first-child { display: none; }
+.patrocinio.pausado .pat-pausa .ico:last-child { display: block; }
+.pat-barra:focus-visible, .pat-pausa:focus-visible { outline: 2px solid var(--pat); outline-offset: 2px; }
+
+/* pausa: pelo botão, fora da tela, aba escondida, mouse em cima ou foco no teclado */
+.patrocinio:is(.pausado, .fora, .oculta) .pat-fotos img { animation-play-state: paused; }
+.patrocinio:is(.pausado, .fora, .oculta) .pat-barra.on i::after,
+.patrocinio--rotativo:focus-within .pat-barra.on i::after { animation-play-state: paused; }
+@media (hover: hover) and (pointer: fine) {
+  .patrocinio--rotativo:hover .pat-barra.on i::after { animation-play-state: paused; }
+  .patrocinio--rotativo .patrocinio-link:hover { border-color: color-mix(in oklab, var(--pat) 65%, transparent); }
+}
+
+.patrocinio--sem-foto .pat-ctrl { position: static; padding: 0 14px 10px; }
+
+@media (min-width: 760px) {
+  .patrocinio--rotativo .patrocinio-link { grid-template-columns: minmax(0, 1fr) 44%; min-height: 210px; }
+  .patrocinio--sem-foto .patrocinio-link { grid-template-columns: 1fr; }
+  .pat-corpo { padding: 26px 8px 26px 32px; gap: 14px; }
+  .patrocinio--rotativo .patrocinio-logo { width: 190px; }
+  .patrocinio--rotativo .patrocinio-selo { display: none; }
+  .patrocinio--rotativo .patrocinio-texto strong { font-size: 26px; }
+  .patrocinio--rotativo .patrocinio-botao { justify-self: start; }
+  .pat-fotos {
+    order: 0; height: auto;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 38%); mask-image: linear-gradient(to right, transparent, #000 38%);
+  }
+  .pat-ctrl { left: auto; width: calc(44% - 70px); right: 12px; top: 8px; }
+  .pat-ctrl::before {
+    content: 'Patrocínio'; flex: none; margin-right: 6px;
+    font: 600 10px/1 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: #fff; text-shadow: 0 1px 4px rgb(0 0 0 / 0.5);
+  }
+  .patrocinio--sem-foto .pat-ctrl { width: auto; padding: 0 32px 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pat-fotos img { animation: none; }
+  .pat-take, .pat-take.on { transform: none; }
+}
+
+/* filtros da página de episódios */
+.filtros { display: grid; gap: 14px; margin: 0 0 28px; }
+.filtro-grupo { display: grid; gap: 8px; min-width: 0; }
+.filtro-rotulo { font: 600 11.5px/1.3 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ouro); }
+.filtro-chips {
+  display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
+  margin: 0 calc(var(--pad) * -1); padding: 2px var(--pad);
+}
+.filtro-chips::-webkit-scrollbar { display: none; }
+.filtro-chips .chip-cat { gap: 8px; cursor: pointer; background: none; font-family: inherit; }
+.chip-n { font-size: 12px; color: var(--texto-3); font-variant-numeric: tabular-nums; }
+.filtro-chips .chip-cat[aria-pressed="true"] { background: var(--ouro); border-color: var(--ouro); color: #1a1408; }
+.filtro-chips .chip-cat[aria-pressed="true"] .chip-n { color: rgb(26 20 8 / 0.7); }
+.filtro-chips .chip-cat:disabled { opacity: 0.4; cursor: default; }
+.filtro-chips .chip-cat:focus-visible { outline: 2px solid var(--ouro); outline-offset: 2px; }
+.filtro-total { margin: 0; font-size: 14px; color: var(--texto-2); }
+.filtro-vazio { display: grid; justify-items: start; gap: 12px; padding: 28px 0; color: var(--texto-2); }
+.grade--eps .card[hidden] { display: none; }
+@media (min-width: 900px) {
+  .filtro-grupo { grid-template-columns: 90px 1fr; align-items: center; }
+  .filtro-chips { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .filtro-chips .chip-cat[aria-pressed="true"]:hover { background: var(--ouro-claro); color: #1a1408; }
 }
