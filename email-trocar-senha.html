@@ -1,0 +1,55 @@
+{{ if or (eq .RedirectTo "https://alveriano.github.io/cowtalk-news/conta/") (eq .RedirectTo "https://alveriano.github.io/cowtalk-news/admin/") (eq .RedirectTo "https://alveriano.github.io/cowtalk-news/admin/index.html") }}<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta name="supported-color-schemes" content="dark light">
+<title>Crie uma senha nova</title>
+</head>
+<body style="margin:0;padding:0;background-color:#0b0a09;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#0b0a09;">Toque no botão para criar uma senha nova na sua conta do CowTalk News.</div>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#0b0a09;">
+  <tr>
+    <td align="center" style="padding:32px 16px;">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:520px;">
+        <tr>
+          <td align="center" style="padding:0 0 24px;">
+            <a href="https://alveriano.github.io/cowtalk-news/" style="text-decoration:none;">
+              <img src="https://alveriano.github.io/cowtalk-news/img/logo-cowtalk.png" width="150" height="69" alt="CowTalk" style="display:block;border:0;width:150px;height:69px;">
+            </a>
+          </td>
+        </tr>
+        <tr>
+          <td style="background-color:#14120f;border:1px solid #2a2620;border-radius:16px;padding:36px 32px;">
+            <p style="margin:0 0 10px;font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;color:#d9a85c;">CowTalk News</p>
+            <h1 style="margin:0 0 16px;font-family:Georgia,'Times New Roman',serif;font-size:28px;line-height:1.2;font-weight:normal;color:#f3ebdd;">Vamos criar uma senha nova</h1>
+            <p style="margin:0 0 28px;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.6;color:#c9c1b4;">Recebemos um pedido para trocar a senha da conta <strong style="color:#f3ebdd;">{{ .Email }}</strong>. Toque no botão abaixo e escolha a senha nova.</p>
+            <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 28px;">
+              <tr>
+                <td align="center" bgcolor="#d9a85c" style="border-radius:999px;">
+                  <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:15px 30px;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:bold;color:#1a1408;text-decoration:none;border-radius:999px;">Criar senha nova</a>
+                </td>
+              </tr>
+            </table>
+            <p style="margin:0 0 8px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.6;color:#9b9387;">Se o botão não funcionar, copie este endereço e cole no navegador:</p>
+            <p style="margin:0 0 28px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.5;word-break:break-all;"><a href="{{ .ConfirmationURL }}" style="color:#d9a85c;">{{ .ConfirmationURL }}</a></p>
+            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr><td style="border-top:1px solid #2a2620;font-size:0;line-height:0;">&nbsp;</td></tr></table>
+            <p style="margin:20px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.6;color:#9b9387;">Não pediu a troca? Pode ignorar este e-mail: sua senha continua a mesma. Por segurança, o link vale por pouco tempo e só funciona uma vez.</p>
+          </td>
+        </tr>
+        <tr>
+          <td align="center" style="padding:24px 8px 0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#7d766b;">
+            <a href="https://alveriano.github.io/cowtalk-news/" style="color:#d9a85c;text-decoration:none;font-weight:bold;">CowTalk News</a> · Notícias diárias da pecuária leiteira<br>
+            <a href="https://alveriano.github.io/cowtalk-news/privacidade/" style="color:#7d766b;">Política de privacidade</a>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>{{ else }}<h2>Reset Password</h2>
+
+<p>Follow this link to reset the password for your user:</p>
+<p><a href="{{ .ConfirmationURL }}">Reset Password</a></p>{{ end }}
