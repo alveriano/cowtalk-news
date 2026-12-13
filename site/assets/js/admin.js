@@ -656,6 +656,8 @@ function telaIndicadores(tela) {
 // ---------- configurações do site ----------
 function telaSite(tela) {
   const c = st.config;
+  const pat = { ...DEFAULT_CONFIG.patrocinio, ...(c.patrocinio || {}) };
+  const campoPat = (id, rot, extra = '') => `<div class="campo"><label for="p-${id}">${rot}</label><input class="entrada" id="p-${id}" name="pat_${id}" value="${esc(pat[id])}" ${extra}></div>`;
   const campo = (id, rot, extra = '', dica = '') => `<div class="campo"><label for="s-${id}">${rot}${dica ? ` <small>${dica}</small>` : ''}</label><input class="entrada" id="s-${id}" name="${id}" value="${esc(c[id])}" ${extra}></div>`;
   tela.innerHTML = `<div class="adm-cabeca"><div><h1>Configurações do site</h1><p>Nome, textos, logo, cor e redes sociais. As mudanças aparecem em até 10 minutos.</p></div></div>
   <form class="form" data-form>
@@ -676,10 +678,32 @@ function telaSite(tela) {
       <div class="duas">${campo('spotify', 'Spotify', 'type="url" inputmode="url" placeholder="https://open.spotify.com/show/…"')}${campo('whatsapp', 'WhatsApp', 'type="url" inputmode="url" placeholder="https://wa.me/55…"')}</div>
       ${campo('email', 'E-mail de contato', 'type="email" autocapitalize="none"')}
     </section>
+    <section class="cartao"><h2>Patrocínio</h2>
+      <p class="dica-cartao">Faixa do patrocinador que aparece na página inicial, nas listas e no fim de cada notícia.</p>
+      <label class="interruptor"><input type="checkbox" name="pat_ativo" ${pat.ativo ? 'checked' : ''}> Mostrar a faixa no site</label>
+      <div class="duas">${campoPat('marca', 'Marca', 'maxlength="40"')}${campoPat('botao', 'Texto do botão', 'maxlength="30"')}</div>
+      ${campoPat('titulo', 'Título', 'maxlength="80"')}
+      <div class="campo"><label for="p-texto">Texto <small>até 160 caracteres</small></label><textarea id="p-texto" name="pat_texto" rows="2" maxlength="160">${esc(pat.texto)}</textarea></div>
+      <div class="duas">
+        ${campoPat('link', 'Link do anúncio', 'type="url" inputmode="url" placeholder="https://…"')}
+        <div class="campo"><span class="campo-rotulo">Logo do patrocinador</span><div class="cor-linha"><img class="logo-previa logo-previa--pat" data-pat-logo src="${esc(imgSrc(pat.logo_url, BASE))}" alt=""><label class="btn btn--sutil">Trocar logo<input type="file" accept="image/*" hidden data-pat-arq></label></div></div>
+      </div>
+    </section>
     <div class="barra-salvar"><span class="dica" data-dica></span><button class="btn btn--ouro" type="submit"><span class="btn-rotulo">Salvar configurações</span></button></div>
   </form>`;
   const form = $('[data-form]', tela);
   let logo = c.logo_url;
+  let patLogo = pat.logo_url;
+  $('[data-pat-arq]', tela).addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      toast('Enviando logo do patrocinador…', 1500);
+      patLogo = await enviarImagem(file, 'site', 'patrocinio', 600);
+      $('[data-pat-logo]', tela).src = patLogo;
+      st.sujo = true;
+    } catch (err) { toast(erroAmigavel(err), 4500); }
+  });
   form.addEventListener('input', () => { st.sujo = true; $('[data-dica]', tela).textContent = 'Alterações não salvas'; });
   $('[data-cor-padrao]', tela).addEventListener('click', () => { form.elements.cor.value = '#d9a85c'; st.sujo = true; });
   $('[data-logo-arq]', tela).addEventListener('change', async (e) => {
@@ -696,11 +720,14 @@ function telaSite(tela) {
     e.preventDefault();
     const fd = Object.fromEntries(new FormData(form));
     for (const k of ['instagram', 'youtube', 'spotify', 'whatsapp']) if (fd[k] && !/^https?:\/\//i.test(fd[k])) return toast('Os links das redes precisam começar com https://');
+    const patrocinio = { ativo: !!fd.pat_ativo, logo_url: patLogo };
+    for (const k of Object.keys(fd)) if (k.startsWith('pat_')) { if (k !== 'pat_ativo') patrocinio[k.slice(4)] = fd[k].trim(); delete fd[k]; }
+    if (patrocinio.ativo && !/^https?:\/\//i.test(patrocinio.link || '')) return toast('O link do patrocinador precisa começar com https://');
     if (!fd.nome.trim()) return toast('O site precisa de um nome.');
     const btn = $('button[type="submit"]', form);
     rotulo(btn, 'Salvando…');
     try {
-      await salvarConfig({ ...st.config, ...fd, logo_url: logo });
+      await salvarConfig({ ...st.config, ...fd, logo_url: logo, patrocinio });
       st.sujo = false;
       $('[data-dica]', tela).textContent = '';
       rotulo(btn, 'Salvo');

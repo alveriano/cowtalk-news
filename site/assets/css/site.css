@@ -429,3 +429,45 @@ html[data-entrada] .hero-item:nth-of-type(n + 4) { animation: sobe-pouco 450ms v
   .item:hover .media img { transform: scale(1.03); }
 }
 .item .media img { transition: transform 600ms var(--ease-out); }
+
+/* ---------- faixa do patrocinador ---------- */
+.patrocinio { --pat: #8cc63f; margin: 48px 0 8px; }
+.patrocinio--artigo { max-width: 760px; margin: 40px auto 0; }
+.patrocinio--lista { margin: 8px 0 0; }
+.patrocinio-link {
+  position: relative; display: grid; grid-template-columns: 1fr; gap: 14px; align-items: center;
+  padding: 26px 20px 20px; border: 1px solid var(--linha); border-radius: var(--raio);
+  background:
+    radial-gradient(120% 140% at 0% 50%, color-mix(in oklab, var(--pat) 12%, transparent), transparent 55%),
+    var(--sup);
+  color: var(--texto); text-decoration: none;
+  transition: border-color 200ms ease;
+}
+.patrocinio-selo {
+  position: absolute; top: 9px; right: 14px;
+  font: 600 10px/1 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--texto-3);
+}
+.patrocinio-logo { width: 168px; height: auto; display: block; }
+.patrocinio-marca { font: 700 22px/1 var(--sans); color: var(--pat); }
+.patrocinio-texto { display: grid; gap: 4px; }
+.patrocinio-texto strong { font: 600 19px/1.25 var(--serif); }
+.patrocinio-texto span { font-size: 14.5px; line-height: 1.5; color: var(--texto-2); }
+.patrocinio-botao {
+  justify-self: start; display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 18px;
+  border-radius: 999px; background: var(--pat); color: #10160a; font: 600 14px/1 var(--sans); white-space: nowrap;
+}
+.patrocinio-botao svg { width: 16px; height: 16px; transition: transform 200ms var(--ease-out); }
+.patrocinio-link:active .patrocinio-botao { transform: scale(0.97); }
+.patrocinio-link:focus-visible { outline: 2px solid var(--pat); outline-offset: 3px; }
+@media (min-width: 760px) {
+  .patrocinio-link { grid-template-columns: auto 1fr auto; gap: 28px; padding: 24px 28px; }
+  .patrocinio-logo { width: 190px; }
+  .patrocinio-botao { justify-self: end; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .patrocinio-link:hover { border-color: color-mix(in oklab, var(--pat) 45%, transparent); }
+  .patrocinio-link:hover .patrocinio-botao svg { transform: translateX(3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .patrocinio-botao svg { transition: none; }
+}

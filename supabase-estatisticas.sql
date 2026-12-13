@@ -5,7 +5,7 @@
 create table if not exists public.news_eventos (
   id bigint generated always as identity primary key,
   criado_em timestamptz not null default now(),
-  tipo text not null check (tipo in ('visita', 'leitura', 'compartilhar', 'busca', 'episodio', 'fonte')),
+  tipo text not null check (tipo in ('visita', 'leitura', 'compartilhar', 'busca', 'episodio', 'fonte', 'patrocinio')),
   pv text not null check (pv ~ '^[a-z0-9]{8,40}$'),            -- uma página vista
   visitante text not null check (visitante ~ '^[a-z0-9]{8,40}$'),
   sessao text not null check (sessao ~ '^[a-z0-9]{8,40}$'),
@@ -30,6 +30,10 @@ create index if not exists news_eventos_slug_idx on public.news_eventos (slug, c
 create index if not exists news_eventos_visitante_idx on public.news_eventos (visitante, criado_em);
 create unique index if not exists news_eventos_leitura_pv on public.news_eventos (pv) where tipo = 'leitura';
 alter table public.news_eventos enable row level security;
+-- tipos aceitos (atualiza a regra quando a tabela já existe)
+alter table public.news_eventos drop constraint if exists news_eventos_tipo_check;
+alter table public.news_eventos add constraint news_eventos_tipo_check
+  check (tipo in ('visita', 'leitura', 'compartilhar', 'busca', 'episodio', 'fonte', 'patrocinio'));
 -- sem políticas: ninguém lê nem grava direto; só pelas funções abaixo
 
 -- Registrar um evento (o site chama sem login)
@@ -40,7 +44,7 @@ declare
   v text := e->>'visitante';
   txt text[] := array['caminho', 'slug', 'origem', 'ref_host', 'campanha', 'dispositivo', 'navegador', 'sistema', 'idioma', 'fuso', 'detalhe'];
 begin
-  if t is null or t not in ('visita', 'leitura', 'compartilhar', 'busca', 'episodio', 'fonte') then return; end if;
+  if t is null or t not in ('visita', 'leitura', 'compartilhar', 'busca', 'episodio', 'fonte', 'patrocinio') then return; end if;
   if v is null or v !~ '^[a-z0-9]{8,40}$' then return; end if;
   -- freio contra abuso: no máximo 400 eventos por navegador por hora
   if (select count(*) from public.news_eventos where visitante = v and criado_em > now() - interval '1 hour') >= 400 then return; end if;
@@ -102,6 +106,7 @@ begin
       'buscas', (select count(*) from ev where tipo = 'busca'),
       'cliques_episodio', (select count(*) from ev where tipo = 'episodio'),
       'cliques_fonte', (select count(*) from ev where tipo = 'fonte'),
+      'cliques_patrocinio', (select count(*) from ev where tipo = 'patrocinio'),
       'publicadas', (select count(*) from public.news_posts where status = 'publicado' and publicado_em >= inicio and publicado_em < fim)
     ),
     'anterior', jsonb_build_object(

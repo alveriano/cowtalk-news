@@ -285,7 +285,7 @@ export async function telaEstatisticas(tela, { sb, toast, base, erroAmigavel }) 
     filhos.push(el('div', { class: 'est-mini' },
       [['Sessões', num(r.sessoes)], ['Páginas por sessão', r.paginas_por_sessao ? String(r.paginas_por_sessao).replace('.', ',') : '—'],
         ['Saíram na 1ª página', pct(r.rejeicao)], ['Buscas', num(r.buscas)], ['Cliques em “Ouvir o episódio”', num(r.cliques_episodio)],
-        ['Cliques na fonte', num(r.cliques_fonte)], ['Notícias publicadas', num(r.publicadas)]]
+        ['Cliques na fonte', num(r.cliques_fonte)], ['Cliques no patrocinador', num(r.cliques_patrocinio)], ['Notícias publicadas', num(r.publicadas)]]
         .map(([k, v]) => el('div', {}, el('span', { text: k }), el('strong', { text: v })))));
     filhos.push(cartao('Visitas ao longo do tempo', d.por_hora ? 'Por hora, no horário de Brasília' : 'Por dia, no horário de Brasília', graficoLinhas(d.serie || [], d.por_hora)));
     filhos.push(el('div', { class: 'est-duas' },

@@ -23,6 +23,15 @@ export const DEFAULT_CONFIG = {
   email: '',
   rodape: 'CowTalk News é o portal de notícias do CowTalk Podcast.',
   indicadores: [],
+  patrocinio: {
+    ativo: true,
+    marca: 'Cowmed',
+    titulo: 'Monitore seu rebanho 100% do tempo',
+    texto: 'Coleiras inteligentes que avisam o cio na hora certa de inseminar e mostram alterações de saúde antes dos sintomas.',
+    botao: 'Conheça a Cowmed',
+    link: 'https://www.cowmed.com.br/?utm_source=cowtalk-news&utm_medium=faixa',
+    logo_url: 'img/patrocinio-cowmed.webp',
+  },
 };
 
 export async function getConfig() {

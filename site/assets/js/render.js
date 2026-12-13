@@ -275,6 +275,24 @@ ${dialogos(ctx)}
 </html>`;
 }
 
+// faixa do patrocinador (editável no painel, em Configurações do site)
+export function faixaPatrocinio(ctx, onde = '') {
+  const f = ctx.config.patrocinio;
+  if (!f?.ativo || !f.link || !seguro(f.link)) return '';
+  const logo = imgSrc(f.logo_url, ctx.base);
+  return `<aside class="patrocinio${onde ? ` patrocinio--${onde}` : ''}" aria-label="Patrocínio">
+  <a class="patrocinio-link" href="${esc(f.link)}" target="_blank" rel="sponsored noopener" data-ev="patrocinio:${esc(f.marca || 'patrocinador')}">
+    <span class="patrocinio-selo">Patrocínio</span>
+    ${logo ? `<img class="patrocinio-logo" src="${esc(logo)}" alt="${esc(f.marca || '')}" loading="lazy" decoding="async">` : `<strong class="patrocinio-marca">${esc(f.marca || '')}</strong>`}
+    <span class="patrocinio-texto">
+      ${f.titulo ? `<strong>${esc(f.titulo)}</strong>` : ''}
+      ${f.texto ? `<span>${esc(f.texto)}</span>` : ''}
+    </span>
+    ${f.botao ? `<span class="patrocinio-botao">${esc(f.botao)} ${ICO.seta}</span>` : ''}
+  </a>
+</aside>`;
+}
+
 // ---------- Páginas ----------
 // um bloco por categoria: a notícia mais recente em destaque e as seguintes em lista
 function blocoCategoria(ctx, c, lista) {
@@ -338,6 +356,7 @@ ${eps}
   <div class="novas" data-novas hidden></div>
   <div class="grade" data-grade data-newest="${esc(newest)}" data-filtro='{"tipo":"noticia"}' data-excluir="${destaques.map((p) => p.id).join(',')}">${cards(ctx, ultimas)}</div>
 </section>
+${faixaPatrocinio(ctx)}
 ${porCategoria.length ? `<nav class="editorias" aria-label="Notícias por categoria">
   <span class="rotulo">Por categoria</span>
   <div class="editorias-lista">${porCategoria.map(({ cat }) => `<a class="chip-cat" href="#cat-${esc(cat.slug)}">${esc(cat.nome)}</a>`).join('')}</div>
@@ -350,6 +369,7 @@ export function paginaLista(ctx, { titulo, descricao, posts, temMais, filtro, va
   <p class="rotulo">${esc(descricao || '')}</p>
   <h1 class="lista-titulo">${esc(titulo)}</h1>
 </header>
+${faixaPatrocinio(ctx, 'lista')}
 <section class="secao">
   ${posts.length ? `<div class="grade" data-grade data-filtro='${esc(JSON.stringify(filtro || {}))}'>${cards(ctx, posts)}</div>` : `<p class="vazio">${esc(vazio || 'Nada publicado aqui ainda.')}</p>`}
   ${temMais ? `<div class="mais"><button class="btn" type="button" data-carregar>Carregar mais</button></div>` : ''}
@@ -394,6 +414,7 @@ export function paginaPost(ctx, p, relacionadas = []) {
     </div>
   </div>
 </article>
+${faixaPatrocinio(ctx, 'artigo')}
 ${relacionadas.length ? `<section class="secao secao--rel" aria-labelledby="t-rel">
   <div class="secao-topo"><h2 class="secao-titulo" id="t-rel">Continue lendo</h2></div>
   <div class="grade">${cards(ctx, relacionadas)}</div>

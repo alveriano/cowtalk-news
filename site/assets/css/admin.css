@@ -257,3 +257,5 @@
 .mini-trilho { display: block; height: 3px; margin-top: 8px; border-radius: 2px; background: rgba(243, 235, 221, 0.06); }
 .mini-trilho span { display: block; height: 100%; border-radius: 2px; background: #C28E44; }
 @media (prefers-reduced-motion: reduce) { .agora[data-ativo] i { animation: none; } }
+.dica-cartao { margin: -4px 0 14px; color: var(--texto-2); font-size: 14px; }
+.logo-previa--pat { height: 40px; padding: 8px 10px; border-radius: 8px; background: #14120f; }
