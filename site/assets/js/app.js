@@ -1,7 +1,7 @@
 // CowTalk News — interações do site público
 import { getPosts, getPost, getConfig, getCats } from './api.js';
 import { card, esc, imgSrc, fmtDataCurta, paginaPost, paginaLista, pagina404, urlPost } from './render.js';
-import { BASE, SITE_URL, PAGE_SIZE } from './config.js';
+import { BASE, SITE_URL, PAGE_SIZE, SUPABASE_URL } from './config.js';
 import { registrarVisita, registrarBusca } from './estatisticas.js';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -367,6 +367,31 @@ function filtrosEpisodios() {
   $$('[aria-pressed="true"]', caixa).forEach((b) => { if (b.dataset.valor) b.parentElement.scrollLeft = b.offsetLeft - b.parentElement.offsetLeft - 16; });
 }
 
+// ---------- Conta do leitor ----------
+// a biblioteca de login só carrega quando precisa: clique em Entrar/Salvar, página Minha conta ou leitor já logado
+const CHAVE_SESSAO = `sb-${new URL(SUPABASE_URL).hostname.split('.')[0]}-auth-token`;
+let modConta = null;
+const carregarConta = () => (modConta ||= import('./conta.js').then(async (m) => { await m.iniciar(); return m; }));
+function contaLeitor() {
+  let temSessao = false;
+  try { temSessao = !!localStorage.getItem(CHAVE_SESSAO); } catch {}
+  const voltouDoEmail = /type=recovery|access_token|error_description|code=/.test(location.hash + location.search);
+  if (temSessao || voltouDoEmail || document.body.dataset.pagina === 'conta') carregarConta();
+  document.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-conta], [data-salvar]');
+    if (!b) return;
+    e.preventDefault();
+    b.setAttribute('aria-busy', 'true');
+    try {
+      const m = await carregarConta();
+      if (b.hasAttribute('data-salvar')) await m.alternarSalvo(b);
+      else if (m.logado()) location.href = `${BASE}conta/`;
+      else m.abrirConta('entrar');
+    } catch { toast('Não deu para abrir sua conta agora. Tente de novo.'); }
+    finally { b.removeAttribute('aria-busy'); }
+  });
+}
+
 // ---------- Início ----------
 async function iniciar() {
   topo();
@@ -376,6 +401,7 @@ async function iniciar() {
   registrarVisita();
   trilho();
   patrocinio();
+  contaLeitor();
   filtrosEpisodios();
   compartilhar();
   carregarMais();

@@ -269,3 +269,11 @@
 .take-campos { display: grid; gap: 8px; align-content: start; }
 .take-acoes { display: flex; flex-wrap: wrap; gap: 6px; }
 @media (min-width: 700px) { .take { grid-template-columns: 180px 1fr; } }
+
+/* leitores */
+.leitores-top { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 12px; }
+.leitores-top li { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: 14.5px; }
+.leitores-top li .mini-trilho { grid-column: 1 / -1; margin-top: 0; }
+.leitor-linha { grid-template-columns: 1fr; }
+.leitor-linha small { color: var(--texto-2); }
+@media (min-width: 1000px) { .leitor-linha { grid-template-columns: 1.6fr 1fr 1fr 0.9fr 0.7fr; } }

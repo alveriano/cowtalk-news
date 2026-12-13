@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getConfig, getCats, getPosts } from './site/assets/js/api.js';
 import { BASE, SITE_URL, PAGE_SIZE } from './site/assets/js/config.js';
-import { layout, paginaInicio, paginaLista, paginaEpisodios, paginaPost, paginaSobre, pagina404, esc, absUrl, md } from './site/assets/js/render.js';
+import { layout, paginaInicio, paginaLista, paginaEpisodios, paginaConta, paginaPrivacidade, paginaPost, paginaSobre, pagina404, esc, absUrl, md } from './site/assets/js/render.js';
 
 const RAIZ = dirname(fileURLToPath(import.meta.url));
 const DIST = join(RAIZ, 'dist');
@@ -107,6 +107,8 @@ await salvar('episodios/index.html', layout(ctx, {
   pagina: 'episodios', titulo: 'Episódios do CowTalk', caminho: 'episodios/', descricao: 'O que rolou nas conversas do CowTalk Podcast.',
   corpo: paginaEpisodios(ctx, { titulo: 'Episódios do CowTalk', descricao: 'Do estúdio para o portal', posts: eps }),
 }));
+await salvar('conta/index.html', layout(ctx, { pagina: 'conta', titulo: 'Minha conta', caminho: 'conta/', corpo: paginaConta(ctx) }));
+await salvar('privacidade/index.html', layout(ctx, { pagina: 'privacidade', titulo: 'Política de privacidade', caminho: 'privacidade/', corpo: paginaPrivacidade(ctx) }));
 await salvar('sobre/index.html', layout(ctx, { pagina: 'sobre', titulo: 'Sobre', caminho: 'sobre/', corpo: paginaSobre(ctx) }));
 await salvar('busca/index.html', layout(ctx, { pagina: 'busca', titulo: 'Busca', caminho: 'busca/', corpo: '<p class="vazio">Buscando…</p>' }));
 await salvar('404.html', layout(ctx, { pagina: '404', titulo: 'Página não encontrada', corpo: pagina404(ctx) }));
@@ -119,7 +121,7 @@ await salvar('feed.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <atom:link href="${SITE_URL}feed.xml" rel="self" type="application/rss+xml"/>
 ${posts.slice(0, 40).map((p) => `<item><title>${xml(p.titulo)}</title><link>${SITE_URL}noticia/${p.slug}/</link><guid>${SITE_URL}noticia/${p.slug}/</guid><pubDate>${new Date(p.publicado_em).toUTCString()}</pubDate><description>${xml(p.resumo)}</description><content:encoded xmlns:content="http://purl.org/rss/1.0/modules/content/"><![CDATA[${md(p.conteudo)}]]></content:encoded></item>`).join('\n')}
 </channel></rss>`);
-const urls = ['', 'noticias/', 'episodios/', 'sobre/', ...cats.map((c) => `categoria/${c.slug}/`), ...posts.map((p) => `noticia/${p.slug}/`)];
+const urls = ['', 'noticias/', 'episodios/', 'sobre/', 'privacidade/', ...cats.map((c) => `categoria/${c.slug}/`), ...posts.map((p) => `noticia/${p.slug}/`)];
 await salvar('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map((u) => `<url><loc>${SITE_URL}${u}</loc></url>`).join('\n')}

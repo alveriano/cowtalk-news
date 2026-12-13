@@ -212,6 +212,7 @@ const MENU = [
   ['categorias', 'Categorias', '<path d="M4 6h7v5H4zM13 6h7v5h-7zM4 13h7v5H4zM13 13h7v5h-7z"/>'],
   ['indicadores', 'Indicadores', '<path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/>'],
   ['site', 'Configurações do site', '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>'],
+  ['leitores', 'Leitores', '<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.8 4-5.6 7.5-5.6s6.3 1.8 7.5 5.6"/>'],
   ['admins', 'Administradores', '<circle cx="9" cy="9" r="3.5"/><path d="M3 19c.6-3 3-4.5 6-4.5s5.4 1.5 6 4.5M16 6.5a3 3 0 0 1 0 5.5M18 14.8c1.6.6 2.6 1.9 3 4.2"/>'],
 ];
 
@@ -259,7 +260,7 @@ function rota() {
   $$('[data-rota]').forEach((a) => a.toggleAttribute('aria-current', a.dataset.rota === nome || (nome === 'editar' && a.dataset.rota === 'noticias')));
   $$('[data-rota]').forEach((a) => { if (a.hasAttribute('aria-current')) a.setAttribute('aria-current', 'page'); });
   const tela = $('#tela');
-  const fn = { estatisticas: telaEstatisticas, noticias: telaNoticias, nova: () => telaEditor(null), editar: () => telaEditor(Number(arg)), categorias: telaCategorias, indicadores: telaIndicadores, site: telaSite, admins: telaAdmins }[nome] || telaEstatisticas;
+  const fn = { estatisticas: telaEstatisticas, noticias: telaNoticias, nova: () => telaEditor(null), editar: () => telaEditor(Number(arg)), categorias: telaCategorias, indicadores: telaIndicadores, site: telaSite, leitores: telaLeitores, admins: telaAdmins }[nome] || telaEstatisticas;
   fn(tela);
   tela.focus({ preventScroll: true });
   scrollTo(0, 0);
@@ -799,6 +800,60 @@ function telaSite(tela) {
 }
 
 // ---------- administradores ----------
+// ---------- leitores cadastrados no site ----------
+async function telaLeitores(tela) {
+  tela.innerHTML = '<p class="adm-vazio">Carregando…</p>';
+  const { data, error } = await sb.from('news_leitores').select('*').order('criado_em', { ascending: false }).limit(5000);
+  if (error) { tela.innerHTML = `<p class="adm-vazio">${esc(erroAmigavel(error))}</p>`; return; }
+  const lista = data || [];
+  const conta = (campo) => {
+    const m = new Map();
+    lista.forEach((l) => { const v = l[campo] || 'Não informado'; m.set(v, (m.get(v) || 0) + 1); });
+    return [...m].sort((a, b) => b[1] - a[1]);
+  };
+  const semana = lista.filter((l) => Date.now() - new Date(l.criado_em) < 7 * 864e5).length;
+  const novidades = lista.filter((l) => l.aceita_novidades).length;
+  const topo = (pares) => pares.slice(0, 6).map(([v, n]) => `<li><span>${esc(v)}</span><strong>${n}</strong><span class="mini-trilho"><span style="width:${Math.round((n / lista.length) * 100)}%"></span></span></li>`).join('');
+  tela.innerHTML = `<div class="adm-cabeca"><div><h1>Leitores</h1><p>Quem criou conta no site. Use os números gerais para mostrar o público aos patrocinadores; nome e contato não saem daqui sem a pessoa permitir.</p></div>
+    ${lista.length ? '<button class="btn btn--sutil" type="button" data-csv>Baixar planilha (CSV)</button>' : ''}</div>
+  <div class="est-kpis" style="margin-bottom:16px">
+    <div class="kpi"><span class="kpi-rotulo">Leitores</span><span class="kpi-valor">${lista.length}</span></div>
+    <div class="kpi"><span class="kpi-rotulo">Novos em 7 dias</span><span class="kpi-valor">${semana}</span></div>
+    <div class="kpi"><span class="kpi-rotulo">Aceitam novidades</span><span class="kpi-valor">${novidades}</span><span class="kpi-delta">${lista.length ? Math.round((novidades / lista.length) * 100) : 0}% dos leitores</span></div>
+  </div>
+  ${lista.length ? `<div class="est-duas" style="margin-bottom:20px">
+    <section class="cartao"><h2>O que fazem</h2><ul class="leitores-top">${topo(conta('atividade'))}</ul></section>
+    <section class="cartao"><h2>Estados</h2><ul class="leitores-top">${topo(conta('estado'))}</ul></section>
+  </div>
+  <input class="campo-busca" type="search" placeholder="Buscar por nome, e-mail ou cidade" data-busca-leitor aria-label="Buscar leitor" style="margin:0 0 12px;max-width:none;width:100%">
+  <div class="tabela" data-lista-leitores></div>` : '<p class="adm-vazio">Ninguém criou conta ainda. O botão “Entrar” fica no topo do site.</p>'}`;
+  if (!lista.length) return;
+  const caixa = $('[data-lista-leitores]', tela);
+  const desenhar = (q = '') => {
+    const t = q.trim().toLowerCase();
+    const achados = t ? lista.filter((l) => [l.nome, l.email, l.cidade, l.estado, l.atividade].join(' ').toLowerCase().includes(t)) : lista;
+    caixa.innerHTML = achados.slice(0, 300).map((l) => `<div class="tabela-linha leitor-linha">
+      <div class="cat-nome"><strong>${esc(l.nome || 'Sem nome')}</strong><small>${esc(l.email)}${l.whatsapp ? ` · ${esc(l.whatsapp)}` : ''}</small></div>
+      <small>${esc([l.cidade, l.estado].filter(Boolean).join(' / ') || '—')}</small>
+      <small>${esc(l.atividade || '—')}</small>
+      <small>${l.aceita_novidades ? 'Aceita novidades' : 'Não quer novidades'}</small>
+      <small>${fmtData(l.criado_em)}</small>
+    </div>`).join('') || '<p class="adm-vazio">Ninguém com esse nome.</p>';
+  };
+  desenhar();
+  $('[data-busca-leitor]', tela).addEventListener('input', (e) => desenhar(e.target.value));
+  $('[data-csv]', tela).addEventListener('click', () => {
+    const col = ['nome', 'email', 'whatsapp', 'cidade', 'estado', 'atividade', 'aceita_novidades', 'criado_em'];
+    const cel = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const csv = [col.join(';'), ...lista.map((l) => col.map((c) => cel(c === 'aceita_novidades' ? (l[c] ? 'sim' : 'não') : l[c])).join(';'))].join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = `leitores-cowtalk-news-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  });
+}
+
 async function telaAdmins(tela) {
   tela.innerHTML = '<p class="adm-vazio">Carregando…</p>';
   const { data, error } = await sb.from('news_admins').select('email,criado_em').order('criado_em');

@@ -77,6 +77,8 @@ export const ICO = {
   menu: I('<path d="M4 7h16M4 12h16M4 17h10"/>'),
   fechar: I('<path d="M6 6l12 12M18 6 6 18"/>'),
   play: I('<path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/>'),
+  pessoa: I('<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.8 4-5.6 7.5-5.6s6.3 1.8 7.5 5.6"/>'),
+  salvar: I('<path d="M7 4.5h10a1 1 0 0 1 1 1V20l-6-4-6 4V5.5a1 1 0 0 1 1-1z"/>'),
   pausa: I('<path d="M8 5.5v13M16 5.5v13" stroke-width="3"/>'),
   seta: I('<path d="M5 12h14M13 6l6 6-6 6"/>'),
   voltar: I('<path d="M19 12H5M11 6l-6 6 6 6"/>'),
@@ -172,6 +174,7 @@ function header(ctx, atual) {
     </nav>
     <div class="topo-acoes">
       <button class="btn-icone" type="button" data-abrir-busca aria-label="Buscar notícias">${ICO.busca}</button>
+      <button class="topo-conta" type="button" data-conta aria-label="Entrar ou criar conta">${ICO.pessoa}<span data-conta-rotulo>Entrar</span></button>
       <button class="btn-icone topo-menu" type="button" data-abrir-menu aria-label="Abrir menu">${ICO.menu}</button>
     </div>
   </div>
@@ -196,6 +199,7 @@ function footer(ctx) {
     <nav class="rodape-nav" aria-label="Institucional">
       <h2>CowTalk News</h2>
       <a href="${ctx.base}sobre/">Sobre</a>
+      <a href="${ctx.base}privacidade/">Privacidade</a>
       <a href="${ctx.base}feed.xml">RSS</a>
       <a href="${ctx.base}admin/" rel="nofollow">Painel</a>
     </nav>
@@ -223,8 +227,52 @@ function dialogos(ctx) {
     <a href="${ctx.base}episodios/">Episódios</a>
     ${ctx.cats.map((c) => `<a href="${urlCat(ctx, c.slug)}">${esc(c.nome)}</a>`).join('')}
     <a href="${ctx.base}sobre/">Sobre</a>
+    <a href="${ctx.base}conta/" data-conta-menu>Entrar ou criar conta</a>
   </nav>
   <div class="gaveta-social">${social(ctx)}</div>
+</dialog>
+<dialog class="busca conta-dlg" data-conta-dlg aria-labelledby="conta-titulo">
+  <div class="conta-dlg-topo">
+    <h2 id="conta-titulo">Sua conta no ${esc(ctx.config.nome)}</h2>
+    <button class="btn-icone" type="button" data-fechar aria-label="Fechar">${ICO.fechar}</button>
+  </div>
+  <p class="conta-aviso" data-conta-aviso hidden></p>
+  <div class="conta-abas" role="tablist" aria-label="Entrar ou criar conta">
+    <button type="button" role="tab" aria-selected="true" data-aba="entrar">Entrar</button>
+    <button type="button" role="tab" aria-selected="false" data-aba="cadastro">Criar conta</button>
+  </div>
+  <div class="conta-paineis">
+    <form class="conta-form" data-painel="entrar" data-form-entrar>
+      <label class="conta-campo"><span>E-mail</span><input class="conta-entrada" name="email" type="email" autocomplete="email" autocapitalize="none" inputmode="email" required></label>
+      <label class="conta-campo"><span>Senha</span><input class="conta-entrada" name="senha" type="password" autocomplete="current-password" required></label>
+      <button class="btn btn--ouro" type="submit">Entrar</button>
+      <p class="conta-msg" data-msg aria-live="polite"></p>
+      <button class="conta-link" type="button" data-ir-aba="esqueci">Esqueci minha senha</button>
+    </form>
+    <form class="conta-form" data-painel="cadastro" data-form-cadastro hidden>
+      <p class="conta-dica">Grátis. Salve notícias e episódios para ler e ouvir depois.</p>
+      <label class="conta-campo"><span>Nome</span><input class="conta-entrada" name="nome" maxlength="80" autocomplete="name" required></label>
+      <label class="conta-campo"><span>E-mail</span><input class="conta-entrada" name="email" type="email" autocomplete="email" autocapitalize="none" inputmode="email" required></label>
+      <label class="conta-campo"><span>Senha <small>pelo menos 8 caracteres</small></span><input class="conta-entrada" name="senha" type="password" minlength="8" autocomplete="new-password" required></label>
+      <label class="conta-campo"><span>WhatsApp <small>opcional</small></span><input class="conta-entrada" name="whatsapp" type="tel" inputmode="tel" maxlength="30" autocomplete="tel"></label>
+      <div class="conta-duas">
+        <label class="conta-campo"><span>Estado</span><select class="conta-entrada" name="estado"><option value="">UF</option><option>AC</option><option>AL</option><option>AP</option><option>AM</option><option>BA</option><option>CE</option><option>DF</option><option>ES</option><option>GO</option><option>MA</option><option>MT</option><option>MS</option><option>MG</option><option>PA</option><option>PB</option><option>PR</option><option>PE</option><option>PI</option><option>RJ</option><option>RN</option><option>RS</option><option>RO</option><option>RR</option><option>SC</option><option>SP</option><option>SE</option><option>TO</option></select></label>
+        <label class="conta-campo"><span>Cidade</span><input class="conta-entrada" name="cidade" maxlength="80" autocomplete="address-level2"></label>
+      </div>
+      <label class="conta-campo"><span>O que você faz</span><select class="conta-entrada" name="atividade"><option value="">Escolha</option><option>Produtor de leite</option><option>Funcionário de fazenda</option><option>Técnico ou consultor</option><option>Veterinário</option><option>Zootecnista ou agrônomo</option><option>Indústria ou laticínio</option><option>Cooperativa</option><option>Estudante</option><option>Pesquisador</option><option>Outro</option></select></label>
+      <label class="conta-check"><input type="checkbox" name="novidades"><span>Quero receber novidades do CowTalk e ofertas de parceiros, enviadas pelo CowTalk</span></label>
+      <label class="conta-check"><input type="checkbox" name="aceite" required><span>Li e aceito a <a href="${ctx.base}privacidade/" target="_blank">política de privacidade</a></span></label>
+      <button class="btn btn--ouro" type="submit">Criar conta</button>
+      <p class="conta-msg" data-msg aria-live="polite"></p>
+    </form>
+    <form class="conta-form" data-painel="esqueci" data-form-esqueci hidden>
+      <p class="conta-dica">Digite o e-mail da sua conta. Enviamos um link para você criar uma senha nova.</p>
+      <label class="conta-campo"><span>E-mail</span><input class="conta-entrada" name="email" type="email" autocomplete="email" autocapitalize="none" inputmode="email" required></label>
+      <button class="btn btn--ouro" type="submit">Enviar link</button>
+      <p class="conta-msg" data-msg aria-live="polite"></p>
+      <button class="conta-link" type="button" data-ir-aba="entrar">Voltar para Entrar</button>
+    </form>
+  </div>
 </dialog>`;
 }
 
@@ -465,6 +513,7 @@ export function paginaPost(ctx, p, relacionadas = []) {
     <div class="artigo-acoes">
       ${ep}
       <div class="compartilhar" data-compartilhar data-url="${esc(url)}" data-titulo="${esc(p.titulo)}">
+        <button class="btn btn--sutil btn-salvar" type="button" data-salvar="${p.id}" aria-pressed="false">${ICO.salvar}<span>Salvar</span></button>
         <a class="btn btn--sutil" href="https://wa.me/?text=${encodeURIComponent(`${p.titulo} ${url}?utm_source=whatsapp`)}" target="_blank" rel="noopener" data-ev="compartilhar:WhatsApp">${ICO.whatsapp}<span>WhatsApp</span></a>
         <button class="btn btn--sutil" type="button" data-copiar data-ev="compartilhar:Copiar link"><span class="troca"><span class="troca-a">${ICO.link}<span>Copiar link</span></span><span class="troca-b" aria-hidden="true">${ICO.check}<span>Link copiado</span></span></span></button>
         <button class="btn btn--sutil" type="button" data-nativo data-ev="compartilhar:Compartilhar do celular" hidden>${ICO.compartilhar}<span>Compartilhar</span></button>
@@ -483,6 +532,46 @@ export function paginaSobre(ctx) {
   return `<header class="lista-topo"><p class="rotulo">${esc(ctx.config.slogan)}</p><h1 class="lista-titulo">Sobre o ${esc(ctx.config.nome)}</h1></header>
 <section class="secao"><div class="prosa prosa--sobre">${md(ctx.config.sobre || ctx.config.descricao)}</div>
 <div class="sobre-social">${social(ctx)}</div></section>`;
+}
+
+export function paginaConta(ctx) {
+  return `<header class="lista-topo"><p class="rotulo">${esc(ctx.config.nome)}</p><h1 class="lista-titulo">Minha conta</h1></header>
+<section class="secao conta-pagina" data-conta-pagina>
+  <div class="conta-cartao"><p>Carregando sua conta…</p></div>
+  <noscript><p>Ative o JavaScript para entrar na sua conta.</p></noscript>
+</section>`;
+}
+
+export function paginaPrivacidade(ctx) {
+  const contato = ctx.config.email ? `pelo e-mail [${ctx.config.email}](mailto:${ctx.config.email})` : 'pelas redes sociais no rodapé do site';
+  const texto = `## Quem somos
+O ${ctx.config.nome} é o portal de notícias do CowTalk Podcast. Esta página explica quais dados pedimos quando você cria uma conta e o que fazemos com eles.
+
+## O que guardamos
+- **Para criar a conta:** nome, e-mail e senha. A senha fica guardada de forma criptografada pelo nosso provedor de login; nem a nossa equipe consegue vê-la.
+- **Se você quiser informar:** WhatsApp, estado, cidade e o que você faz (produtor, técnico, estudante…).
+- **O que você salva:** as notícias e episódios que você marca como salvos.
+- **Visitas ao site:** contamos visitas, leituras e cliques de forma anônima, sem identificar você e sem cookies de anúncio.
+
+## Para que usamos
+- Manter sua conta e seus salvos.
+- Entender quem lê o portal (por exemplo, quantos produtores de cada estado) para fazer conteúdo melhor. Para patrocinadores, mostramos só números gerais, sem nome nem contato de ninguém.
+- Mandar novidades do CowTalk e ofertas de parceiros **só se você marcar essa opção**. Quem envia é sempre o CowTalk.
+
+## Com quem compartilhamos
+Não vendemos seus dados. Patrocinadores e parceiros **não** recebem seus dados pessoais. Os dados ficam guardados no Supabase, o serviço de banco de dados que usamos.
+
+## Seus direitos
+Pela LGPD você pode ver, corrigir e apagar seus dados quando quiser:
+- **Ver e corrigir:** em Minha conta, na aba Meus dados.
+- **Parar de receber novidades:** desmarque a opção em Meus dados.
+- **Apagar tudo:** em Minha conta, use "Apagar minha conta". Seu cadastro e seus salvos são apagados na hora.
+
+Dúvidas: fale com a gente ${contato}.
+
+*Atualizada em 13 de dezembro de 2026.*`;
+  return `<header class="lista-topo"><p class="rotulo">${esc(ctx.config.nome)}</p><h1 class="lista-titulo">Política de privacidade</h1></header>
+<section class="secao"><div class="prosa prosa--sobre">${md(texto)}</div></section>`;
 }
 
 export function pagina404(ctx) {
