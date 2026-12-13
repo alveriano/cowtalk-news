@@ -434,6 +434,24 @@ html[data-entrada] .hero-item:nth-of-type(n + 4) { animation: sobe-pouco 450ms v
 .patrocinio { --pat: #8cc63f; margin: 48px 0 8px; }
 .patrocinio--artigo { max-width: 760px; margin: 40px auto 0; }
 .patrocinio--lista { margin: 8px 0 0; }
+/* versão de destaque, no topo da página inicial, antes da manchete */
+.patrocinio--topo { margin: 18px 0 0; }
+.patrocinio--topo .patrocinio-link { grid-template-columns: 1fr auto; gap: 12px 16px; padding: 28px 18px 18px; }
+.patrocinio--topo .patrocinio-texto { grid-column: 1 / -1; }
+.patrocinio--topo .patrocinio-logo { width: 150px; }
+.patrocinio--topo .patrocinio-botao { grid-column: 1 / -1; justify-self: stretch; justify-content: center; }
+.patrocinio--topo .patrocinio-link {
+  border-color: color-mix(in oklab, var(--pat) 40%, transparent);
+  background:
+    radial-gradient(90% 160% at 0% 50%, color-mix(in oklab, var(--pat) 22%, transparent), transparent 60%),
+    radial-gradient(60% 120% at 100% 50%, color-mix(in oklab, var(--pat) 10%, transparent), transparent 70%),
+    var(--sup);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--pat) 12%, transparent), 0 18px 40px -24px color-mix(in oklab, var(--pat) 55%, transparent);
+}
+.patrocinio--topo .patrocinio-selo { color: var(--pat); }
+.patrocinio--topo .patrocinio-texto strong { font-size: 22px; }
+.patrocinio--topo .patrocinio-texto span { font-size: 15.5px; }
+.patrocinio--topo .patrocinio-botao { min-height: 48px; padding: 0 22px; font-size: 15px; }
 .patrocinio-link {
   position: relative; display: grid; grid-template-columns: 1fr; gap: 14px; align-items: center;
   padding: 26px 20px 20px; border: 1px solid var(--linha); border-radius: var(--raio);
@@ -463,6 +481,11 @@ html[data-entrada] .hero-item:nth-of-type(n + 4) { animation: sobe-pouco 450ms v
   .patrocinio-link { grid-template-columns: auto 1fr auto; gap: 28px; padding: 24px 28px; }
   .patrocinio-logo { width: 190px; }
   .patrocinio-botao { justify-self: end; }
+  .patrocinio--topo .patrocinio-link { grid-template-columns: auto 1fr auto; padding: 30px 36px; gap: 36px; }
+  .patrocinio--topo .patrocinio-texto, .patrocinio--topo .patrocinio-botao { grid-column: auto; }
+  .patrocinio--topo .patrocinio-botao { justify-self: end; }
+  .patrocinio--topo .patrocinio-logo { width: 240px; }
+  .patrocinio--topo .patrocinio-texto strong { font-size: 26px; }
 }
 @media (hover: hover) and (pointer: fine) {
   .patrocinio-link:hover { border-color: color-mix(in oklab, var(--pat) 45%, transparent); }

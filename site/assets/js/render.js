@@ -283,7 +283,7 @@ export function faixaPatrocinio(ctx, onde = '') {
   return `<aside class="patrocinio${onde ? ` patrocinio--${onde}` : ''}" aria-label="Patrocínio">
   <a class="patrocinio-link" href="${esc(f.link)}" target="_blank" rel="sponsored noopener" data-ev="patrocinio:${esc(f.marca || 'patrocinador')}">
     <span class="patrocinio-selo">Patrocínio</span>
-    ${logo ? `<img class="patrocinio-logo" src="${esc(logo)}" alt="${esc(f.marca || '')}" loading="lazy" decoding="async">` : `<strong class="patrocinio-marca">${esc(f.marca || '')}</strong>`}
+    ${logo ? `<img class="patrocinio-logo" src="${esc(logo)}" alt="${esc(f.marca || '')}" loading="${onde === 'topo' ? 'eager' : 'lazy'}" decoding="async">` : `<strong class="patrocinio-marca">${esc(f.marca || '')}</strong>`}
     <span class="patrocinio-texto">
       ${f.titulo ? `<strong>${esc(f.titulo)}</strong>` : ''}
       ${f.texto ? `<span>${esc(f.texto)}</span>` : ''}
@@ -349,6 +349,7 @@ export function paginaInicio(ctx, { destaques, ultimas, episodios, temMais, porC
   const newest = ultimas[0]?.publicado_em || principal?.publicado_em || '';
   return `<div class="faixa-data"><span>${esc(hoje)}</span><span class="faixa-slogan">${esc(ctx.config.slogan)}</span></div>
 ${indicadores(ctx)}
+${faixaPatrocinio(ctx, 'topo')}
 ${hero}
 ${eps}
 <section class="secao" aria-labelledby="t-ultimas">
@@ -356,7 +357,6 @@ ${eps}
   <div class="novas" data-novas hidden></div>
   <div class="grade" data-grade data-newest="${esc(newest)}" data-filtro='{"tipo":"noticia"}' data-excluir="${destaques.map((p) => p.id).join(',')}">${cards(ctx, ultimas)}</div>
 </section>
-${faixaPatrocinio(ctx)}
 ${porCategoria.length ? `<nav class="editorias" aria-label="Notícias por categoria">
   <span class="rotulo">Por categoria</span>
   <div class="editorias-lista">${porCategoria.map(({ cat }) => `<a class="chip-cat" href="#cat-${esc(cat.slug)}">${esc(cat.nome)}</a>`).join('')}</div>
