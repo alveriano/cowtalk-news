@@ -1,6 +1,6 @@
 // "Pergunte às notícias": botão flutuante e painel que respondem com trechos das notícias publicadas.
 // Roda todo no navegador, sem IA paga: busca no índice busca.json gerado pelo build.mjs.
-import { BASE } from './config.js';
+import { BASE, SUPABASE_URL, SUPABASE_KEY } from './config.js';
 import { esc } from './render.js';
 
 const GUARDA = 'cn-pergunte';
@@ -84,6 +84,8 @@ function buscar(pergunta, idx) {
   const { principais, extras } = termos(pergunta);
   const recentes = /\b(ultimas?|recentes?|semana|novidades?|hoje|destaques?)\b/.test(sem(pergunta));
   if (!principais.length) return { lista: recentes ? idx.docs.slice(0, MAX_RESULTADOS) : [], principais, recentes };
+  // palavra importante que não aparece em nenhuma notícia do site: o site não tem a resposta
+  if (principais.some((r) => r.length >= 4 && !/^\d/.test(r) && !idx.df.has(r))) return { lista: [], principais, recentes };
   const agora = Date.now();
   const notas = idx.docs.map((d) => {
     let s = pontuar(d, principais, 1, idx) + pontuar(d, extras, 0.4, idx);
@@ -144,6 +146,31 @@ function respostaHtml(pergunta, idx) {
     ? `<a class="ia-fonte" href="${linkNoticia(d)}">${esc(d.t)} · ${esc(dataCurta(d.d))}<span aria-hidden="true">↗</span></a>`
     : '';
   return `<p class="ia-resposta">${esc(resposta(d, principais))}</p>${fonte}`;
+}
+
+// ---------- Busca no Google Notícias (pela função "assistente" do Supabase) ----------
+const PEDE_WEB = /\b(google|internet|web|outros sites|na rede|fora do site)\b/i;
+const querWeb = (q) => PEDE_WEB.test(sem(q));
+
+async function buscarWeb(pergunta) {
+  const q = pergunta.replace(/\b(no|na|pelo|pela)?\s*(google|internet|web|outros sites|rede|fora do site)\b/gi, ' ').replace(/\b(busque|buscar|procure|procurar|pesquise|pesquisar)\b/gi, ' ').replace(/\s+/g, ' ').trim() || pergunta;
+  const r = await fetch(`${SUPABASE_URL}/functions/v1/assistente`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY },
+    body: JSON.stringify({ q }),
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.erro || r.status);
+  // manchetes que trazem mais palavras da pergunta primeiro; a data desempata
+  const rads = termos(q).principais;
+  const nota = (i) => { const rs = new Set(palavras(i.titulo).map(radical)); return rads.filter((x) => rs.has(x)).length; };
+  return (d.itens || []).map((i) => ({ ...i, n: nota(i) })).sort((a, b) => b.n - a.n || (b.data > a.data ? 1 : -1));
+}
+
+function webHtml(itens, introducao) {
+  if (!itens.length) return '<p class="ia-resposta">Também não achei notícias recentes sobre isso no Google.</p>';
+  const lista = itens.slice(0, 3).map((i) => `<li><a href="${esc(i.link)}" target="_blank" rel="noopener">${esc(i.titulo)}</a><span>${esc(i.fonte)}${i.data ? ` · ${esc(dataCurta(i.data))}` : ''}</span></li>`).join('');
+  return `<p class="ia-resposta">${introducao}</p><ul class="ia-web">${lista}</ul>`;
 }
 
 // ---------- Painel ----------
@@ -222,7 +249,17 @@ function montar() {
     if (animar) msgs.scrollTo({ top: q.offsetTop - 8, behavior: semMovimento() ? 'auto' : 'smooth' });
     try {
       const [idx] = await Promise.all([carregarIndice(), animar ? espera(650) : null]);
-      corpo.innerHTML = respostaHtml(texto, idx);
+      const doSite = respostaHtml(texto, idx);
+      const semResposta = doSite.includes('Não encontrei');
+      if (querWeb(texto) || semResposta) {
+        corpo.innerHTML = '<span class="ia-pensando">Buscando no Google…</span>';
+        try {
+          const itens = await buscarWeb(texto);
+          corpo.innerHTML = webHtml(itens, semResposta && !querWeb(texto) ? 'Não achei no site, mas no Google Notícias saiu:' : 'No Google Notícias:');
+        } catch {
+          corpo.innerHTML = semResposta ? doSite : '<p class="ia-resposta">Não consegui buscar no Google agora. Tente de novo em instantes.</p>';
+        }
+      } else corpo.innerHTML = doSite;
       if (animar) await digitar(corpo);
     } catch {
       resp.classList.add('ia-msg--erro');

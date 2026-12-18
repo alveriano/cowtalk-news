@@ -759,6 +759,13 @@ select.conta-entrada { appearance: auto; }
 .ia-recentes a { color: var(--texto); text-decoration: none; font-size: 14.5px; line-height: 1.45; }
 @media (hover: hover) { .ia-recentes a:hover { color: var(--ouro-claro); } }
 
+.ia-web { margin: 10px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.ia-web li { display: flex; flex-direction: column; gap: 2px; }
+.ia-web a { color: var(--texto); text-decoration: none; font-size: 14.5px; line-height: 1.45; }
+.ia-web a::after { content: ' ↗'; color: var(--texto-3); font-size: 12px; }
+.ia-web span { color: var(--texto-3); font-size: 12.5px; }
+@media (hover: hover) { .ia-web a:hover { color: var(--ouro-claro); } }
+
 .ia-form { position: relative; margin: 0 12px 12px; padding: 1px; border-radius: 27px; background: var(--linha-forte); transition: background 240ms ease, box-shadow 240ms ease; }
 .ia-form:focus-within { background: linear-gradient(120deg, #f5d58a, #d9a441 45%, #b8742a); box-shadow: 0 0 24px color-mix(in oklab, var(--ouro) 22%, transparent); }
 .ia-form textarea { display: block; width: 100%; resize: none; scrollbar-width: none; min-height: 50px; max-height: 120px; padding: 14px 54px 14px 18px; border-radius: 26px; border: 0; background: var(--sup-2); color: var(--texto); font: 15px/1.4 var(--sans); }
