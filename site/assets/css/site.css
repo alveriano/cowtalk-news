@@ -945,3 +945,12 @@ select.conta-entrada { appearance: auto; }
   .patrocinio--rotativo .patrocinio-botao { min-height: 34px; padding: 0 14px; font-size: 13px; }
 }
 @media (min-width: 760px) { .pat-fotos { height: auto; } }
+/* foto se funde ao fundo da faixa pela esquerda */
+@media (min-width: 760px) {
+  .pat-fotos {
+    margin: 0; border-radius: 0 var(--raio) var(--raio) 0; box-shadow: none;
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, rgb(0 0 0 / 0.55) 22%, #000 48%);
+    mask-image: linear-gradient(to right, transparent 0%, rgb(0 0 0 / 0.55) 22%, #000 48%);
+  }
+  .pat-ctrl { right: 10px; bottom: 8px; }
+}
