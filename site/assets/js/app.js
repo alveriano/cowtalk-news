@@ -335,6 +335,14 @@ function patrocinio() {
       });
       void barras[atual].offsetWidth; // reinicia a barra mesmo se for a mesma
       barras[atual].classList.add('on');
+      // faixa com várias marcas: logo, botão, link e cores seguem a marca da mensagem
+      const t = takes[atual];
+      if (t.dataset.marca) {
+        el.dataset.patMarca = t.dataset.marca;
+        $$('.pat-logo, .pat-botao', el).forEach((x) => x.classList.toggle('on', x.dataset.m === t.dataset.m));
+        const link = $('[data-pat-link]', el);
+        if (link) { link.href = t.dataset.link; link.dataset.ev = t.dataset.ev; }
+      }
     };
     const marcar = () => {
       el.classList.toggle('pausado', pausado);

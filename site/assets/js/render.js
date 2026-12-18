@@ -349,9 +349,50 @@ ${dialogos(ctx)}
 export function faixaPatrocinio(ctx, onde = '') {
   const marcas = [ctx.config.patrocinio, ...(Array.isArray(ctx.config.patrocinios_extra) ? ctx.config.patrocinios_extra : [])]
     .filter((f) => f?.ativo && f.link && seguro(f.link));
-  if (marcas.length < 2) return marcas.length ? umaFaixa(ctx, marcas[0], onde) : '';
-  // várias marcas: todas vão na página e o app.js mostra uma por vez, alternando a cada página aberta
-  return `<div class="pat-grupo" data-pat-grupo>${marcas.map((f, i) => umaFaixa(ctx, f, onde, i ? ' hidden' : '')).join('')}</div>`;
+  const attr = (f) => ` data-pat-marca="${esc(slugMarca(f))}"`;
+  if (marcas.length < 2) return marcas.length ? umaFaixa(ctx, marcas[0], onde, attr(marcas[0])) : '';
+  // topo e listas: uma faixa só, que passa as mensagens de uma marca e depois as da outra
+  if (onde !== 'artigo') {
+    const seq = faixaSequencia(ctx, marcas, onde);
+    if (seq) return seq;
+  }
+  // fim da notícia (uma mensagem só): o app.js mostra uma marca por página aberta, em rodízio
+  return `<div class="pat-grupo" data-pat-grupo>${marcas.map((f, i) => umaFaixa(ctx, f, onde, `${attr(f)}${i ? ' hidden' : ''}`)).join('')}</div>`;
+}
+
+const slugMarca = (f) => String(f.marca || 'patrocinador').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+const takesDe = (f) => (Array.isArray(f.takes) ? f.takes : []).filter((t) => t && (t.titulo || t.texto));
+
+// várias marcas na mesma faixa: as mensagens da 1ª marca, depois as da 2ª, e assim por diante;
+// logo, botão, link e cores acompanham a marca da mensagem que está na tela
+function faixaSequencia(ctx, marcas, onde) {
+  const lista = marcas.map((f, m) => ({ f, m, takes: takesDe(f) })).filter((x) => x.takes.length);
+  if (lista.length < 2) return '';
+  const todos = lista.flatMap(({ f, m, takes }) => takes.map((t, k) => ({ t, m, f, nova: m > 0 && k === 0 })));
+  const ev = (f) => `patrocinio:${f.marca || 'patrocinador'}`;
+  const texto = (t) => `${t.titulo ? `<strong>${esc(t.titulo)}</strong>` : ''}${t.texto ? `<span>${esc(t.texto)}</span>` : ''}`;
+  const logos = lista.map(({ f, m }, i) => {
+    const logo = imgSrc(f.logo_url, ctx.base);
+    const cls = `pat-logo${i ? '' : ' on'}`;
+    return logo ? `<img class="patrocinio-logo ${cls}" data-m="${m}" src="${esc(logo)}" alt="${esc(f.marca || '')}" decoding="async">` : `<strong class="patrocinio-marca ${cls}" data-m="${m}">${esc(f.marca || '')}</strong>`;
+  }).join('');
+  const botoes = lista.map(({ f, m }, i) => `<span class="patrocinio-botao pat-botao${i ? '' : ' on'}" data-m="${m}">${esc(f.botao || 'Saiba mais')} ${ICO.seta}</span>`).join('');
+  const primeiro = lista[0].f;
+  const fotos = todos.some((x) => x.t.imagem) ? todos.map((x, i) => `<img class="${i ? '' : 'on'}" src="${esc(imgSrc(x.t.imagem || todos.find((y) => y.t.imagem).t.imagem, ctx.base))}" alt="" sizes="(min-width: 760px) 44vw, 100vw" ${i ? 'loading="lazy"' : ''} decoding="async">`).join('') : '';
+  return `<aside class="patrocinio patrocinio--${onde || 'topo'} patrocinio--rotativo${fotos ? '' : ' patrocinio--sem-foto'}" aria-label="Patrocínio" data-pat data-pat-marca="${esc(slugMarca(primeiro))}">
+  <a class="patrocinio-link" href="${esc(primeiro.link)}" target="_blank" rel="sponsored noopener" data-ev="${esc(ev(primeiro))}" data-pat-link>
+    <span class="pat-corpo">
+      <span class="pat-cabeca"><span class="pat-logos">${logos}</span><span class="patrocinio-selo">Patrocínio</span></span>
+      <span class="pat-takes">${todos.map((x, i) => `<span class="pat-take patrocinio-texto${i ? '' : ' on'}" data-m="${x.m}" data-marca="${esc(slugMarca(x.f))}" data-link="${esc(x.f.link)}" data-ev="${esc(ev(x.f))}"${i ? ' aria-hidden="true"' : ''}>${texto(x.t)}</span>`).join('')}</span>
+      <span class="pat-botoes">${botoes}</span>
+    </span>
+    ${fotos ? `<span class="pat-fotos" aria-hidden="true">${fotos}</span>` : ''}
+  </a>
+  <div class="pat-ctrl">
+    <div class="pat-barras">${todos.map((x, i) => `<button class="pat-barra${i ? '' : ' on'}${x.nova ? ' pat-barra--nova' : ''}" type="button" data-pat-ir="${i}" aria-label="${esc(x.f.marca || 'Patrocínio')}: mensagem ${i + 1} de ${todos.length}"${i ? '' : ' aria-current="true"'}><i></i></button>`).join('')}</div>
+    <button class="pat-pausa" type="button" data-pat-pausa aria-label="Pausar as mensagens">${ICO.pausa}${ICO.play}</button>
+  </div>
+</aside>`;
 }
 
 function umaFaixa(ctx, f, onde, extra = '') {

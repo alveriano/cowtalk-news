@@ -838,3 +838,40 @@ select.conta-entrada { appearance: auto; }
 
 /* ---------- Patrocínio com várias marcas ---------- */
 .pat-grupo > [hidden] { display: none !important; }
+
+/* faixa com várias marcas: logo e botão trocam junto com a marca da mensagem */
+.pat-logos, .pat-botoes { display: grid; align-items: center; }
+.pat-logos > *, .pat-botoes > * {
+  grid-area: 1 / 1; opacity: 0; visibility: hidden;
+  transition: opacity 260ms ease, visibility 0s linear 260ms;
+}
+.pat-logos > .on, .pat-botoes > .on { opacity: 1; visibility: visible; transition: opacity 420ms ease 160ms, visibility 0s; }
+.pat-barra--nova { margin-left: 8px; }
+@media (min-width: 760px) { .pat-botoes { justify-self: start; } }
+
+/* cores da DeLaval (referência: delaval.com — azul-marinho #103D82, azul #0071EB, laranja #FF3300 do logo) */
+.patrocinio[data-pat-marca="delaval"] { --pat: #2f8cf0; }
+.patrocinio--rotativo .patrocinio-link { transition: border-color 600ms ease, box-shadow 600ms ease; }
+.patrocinio--rotativo .patrocinio-link::before,
+.patrocinio--artigo[data-pat-marca="delaval"] .patrocinio-link::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
+  background:
+    radial-gradient(90% 160% at 0% 50%, rgb(0 113 235 / 0.30), transparent 60%),
+    linear-gradient(115deg, #103d82 0%, #0b2452 45%, #08162f 100%);
+  opacity: 0; transition: opacity 700ms ease;
+}
+.patrocinio[data-pat-marca="delaval"] .patrocinio-link { isolation: isolate; }
+.patrocinio[data-pat-marca="delaval"] .patrocinio-link::before { opacity: 1; }
+.patrocinio[data-pat-marca="delaval"] .patrocinio-botao { background: #0071eb; color: #fff; }
+.patrocinio[data-pat-marca="delaval"] .patrocinio-texto strong { color: #fff; }
+.patrocinio[data-pat-marca="delaval"] .patrocinio-texto span { color: rgb(222 232 248 / 0.82); }
+.patrocinio[data-pat-marca="delaval"] .patrocinio-selo { color: #8fc0ff; }
+.patrocinio[data-pat-marca="delaval"] .pat-fotos { background: #08162f; }
+.patrocinio[data-pat-marca="delaval"] .pat-barra.on i::after,
+.patrocinio[data-pat-marca="delaval"] .pat-barra.feita i::after { background: #fff; }
+@media (hover: hover) and (pointer: fine) {
+  .patrocinio[data-pat-marca="delaval"] .patrocinio-link:hover .patrocinio-botao { background: #1a82f2; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .patrocinio--rotativo .patrocinio-link::before { transition: none; }
+}
