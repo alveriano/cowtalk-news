@@ -894,3 +894,46 @@ select.conta-entrada { appearance: auto; }
   .patrocinio--rotativo .patrocinio-texto span { font-size: 14px; }
   .pat-ctrl { width: calc(38% - 70px); }
 }
+
+/* computador: faixa compacta em três blocos — marca | mensagem | botão — e a foto à direita */
+@media (min-width: 760px) {
+  .patrocinio--rotativo .patrocinio-link { grid-template-columns: minmax(0, 1fr) 32%; min-height: 128px; }
+  .pat-corpo {
+    grid-template-columns: 156px minmax(0, 1fr) auto; grid-template-areas: "cab takes botao";
+    column-gap: 28px; row-gap: 0; align-items: center; padding: 20px 4px 20px 28px;
+  }
+  .pat-cabeca {
+    align-self: stretch; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 10px;
+    padding-right: 26px; border-right: 1px solid color-mix(in oklab, var(--pat) 28%, transparent);
+    transition: border-color 600ms ease;
+  }
+  .patrocinio--rotativo .pat-cabeca .patrocinio-selo { display: block; font-size: 9.5px; letter-spacing: 0.16em; }
+  .patrocinio--rotativo .patrocinio-logo { width: 130px; }
+  .pat-takes { max-width: 520px; }
+  .patrocinio--rotativo .patrocinio-texto { gap: 4px; }
+  .patrocinio--rotativo .patrocinio-texto strong { font-size: 19px; line-height: 1.2; letter-spacing: -0.005em; }
+  .patrocinio--rotativo .patrocinio-texto span {
+    font-size: 13.5px; line-height: 1.45;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .patrocinio--rotativo .patrocinio-botao { min-height: 38px; padding: 0 16px; font-size: 13.5px; }
+  .pat-botoes { justify-self: end; }
+  .pat-ctrl { width: calc(32% - 56px); top: auto; bottom: 8px; right: 10px; }
+  .pat-ctrl::before { display: none; }
+  .pat-pausa { width: 28px; height: 28px; }
+}
+
+/* fotos do patrocínio: moldura limpa, sem zoom e sem degradê, corte mirando o assunto */
+.pat-fotos img { animation: none; transform: none; object-position: 50% 35%; }
+@media (min-width: 760px) {
+  .pat-fotos {
+    margin: 10px 10px 10px 0; border-radius: 12px;
+    -webkit-mask-image: none; mask-image: none;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  }
+  .pat-fotos::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(to top, rgb(0 0 0 / 0.45), transparent 45%);
+  }
+  .pat-ctrl { width: calc(32% - 44px); right: 18px; bottom: 16px; }
+}
