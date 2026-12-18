@@ -875,3 +875,22 @@ select.conta-entrada { appearance: auto; }
 @media (prefers-reduced-motion: reduce) {
   .patrocinio--rotativo .patrocinio-link::before { transition: none; }
 }
+
+/* faixa de patrocínio mais baixa */
+.pat-corpo { gap: 8px; padding: 12px 16px 14px; }
+.pat-fotos { height: 112px; }
+.patrocinio--rotativo .patrocinio-logo { width: 118px; }
+.patrocinio--rotativo .patrocinio-texto strong { font-size: 18px; }
+.patrocinio--rotativo .patrocinio-texto span { font-size: 13.5px; line-height: 1.4; }
+.patrocinio--rotativo .patrocinio-botao { min-height: 38px; font-size: 14px; }
+@media (min-width: 760px) {
+  .patrocinio--rotativo .patrocinio-link { min-height: 0; grid-template-columns: minmax(0, 1fr) 38%; }
+  .pat-corpo { padding: 16px 8px 16px 26px; gap: 8px; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "cab cab" "takes botao"; align-items: center; column-gap: 24px; }
+  .pat-cabeca { grid-area: cab; }
+  .pat-takes { grid-area: takes; }
+  .pat-botoes, .patrocinio--rotativo .pat-corpo > .patrocinio-botao { grid-area: botao; }
+  .patrocinio--rotativo .patrocinio-logo { width: 130px; }
+  .patrocinio--rotativo .patrocinio-texto strong { font-size: 20px; }
+  .patrocinio--rotativo .patrocinio-texto span { font-size: 14px; }
+  .pat-ctrl { width: calc(38% - 70px); }
+}
