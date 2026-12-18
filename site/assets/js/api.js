@@ -55,6 +55,8 @@ export const DEFAULT_CONFIG = {
     {
       ativo: true,
       marca: 'DeLaval',
+      // o topo é exclusivo da Cowmed; a DeLaval aparece no meio da página inicial e, em rodízio, no fim das notícias
+      lugares: ['meio', 'artigo'],
       titulo: 'Ordenha robotizada DeLaval VMS™ V300',
       texto: 'Cada vaca ordenhada de acordo com a sua necessidade, com menos horas de trabalho por litro de leite.',
       botao: 'Conheça a DeLaval',

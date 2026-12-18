@@ -347,8 +347,10 @@ ${dialogos(ctx)}
 // faixa do patrocinador (editável no painel, em Configurações do site)
 // no topo e nas listas, as mensagens ("takes") passam uma de cada vez, com a foto ao lado
 export function faixaPatrocinio(ctx, onde = '') {
+  // cada marca aparece só nos lugares dela ("lugares"); a principal (Cowmed) fica com topo, listas e fim da notícia
+  const LUGARES_PRINCIPAL = ['topo', 'lista', 'artigo'];
   const marcas = [ctx.config.patrocinio, ...(Array.isArray(ctx.config.patrocinios_extra) ? ctx.config.patrocinios_extra : [])]
-    .filter((f) => f?.ativo && f.link && seguro(f.link));
+    .filter((f, i) => f?.ativo && f.link && seguro(f.link) && (Array.isArray(f.lugares) ? f.lugares : i ? [] : LUGARES_PRINCIPAL).includes(onde || 'topo'));
   const attr = (f) => ` data-pat-marca="${esc(slugMarca(f))}"`;
   if (marcas.length < 2) return marcas.length ? umaFaixa(ctx, marcas[0], onde, attr(marcas[0])) : '';
   // topo e listas: uma faixa só, que alterna uma mensagem de cada marca
@@ -501,6 +503,7 @@ ${eps}
   <div class="novas" data-novas hidden></div>
   <div class="grade" data-grade data-newest="${esc(newest)}" data-filtro='{"tipo":"noticia"}' data-excluir="${destaques.map((p) => p.id).join(',')}">${cards(ctx, ultimas)}</div>
 </section>
+${faixaPatrocinio(ctx, 'meio')}
 ${porCategoria.length ? `<nav class="editorias" aria-label="Notícias por categoria">
   <span class="rotulo">Por categoria</span>
   <div class="editorias-lista">${porCategoria.map(({ cat }) => `<a class="chip-cat" data-cat="${esc(cat.slug)}" href="#cat-${esc(cat.slug)}">${esc(cat.nome)}</a>`).join('')}</div>
