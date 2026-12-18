@@ -118,17 +118,16 @@ function trecho(doc, rads) {
 function respostaHtml(pergunta, idx) {
   const { lista, principais } = buscar(pergunta, idx);
   if (!lista.length) {
-    return '<p>Não achei nada sobre isso nas notícias publicadas no site.</p><p class="ia-dica">Tente com outras palavras, por exemplo o nome do assunto, da cidade ou do órgão (Cepea, Embrapa, Conab…).</p>';
+    return '<p>Não achei nada sobre isso nas notícias do site.</p><p class="ia-dica">Tente outras palavras: o assunto, a cidade ou o órgão (Cepea, Embrapa, Conab…).</p>';
   }
   const itens = lista.map((d) => `
     <a class="ia-res" href="${BASE}noticia/${esc(d.s)}/">
       <span class="ia-res-meta">${esc(fmtData(d.d))}${d.cn ? ` · ${esc(d.cn)}` : ''}</span>
       <strong>${esc(d.t)}</strong>
       <span class="ia-res-trecho">${trecho(d, principais)}</span>
-      ${d.f ? `<span class="ia-res-fonte">Fonte: ${esc(d.f)}</span>` : ''}
     </a>`).join('');
-  const qtd = lista.length === 1 ? 'Encontrei esta notícia' : `Encontrei ${lista.length} notícias`;
-  return `<p>${qtd} sobre o assunto:</p><div class="ia-lista">${itens}</div>`;
+  const qtd = lista.length === 1 ? '1 notícia' : `${lista.length} notícias`;
+  return `<p class="ia-conta">${qtd}</p><div class="ia-lista">${itens}</div>`;
 }
 
 // ---------- Painel ----------
@@ -148,15 +147,14 @@ function montar() {
   painel.setAttribute('aria-label', 'Pergunte às notícias do CowTalk News');
   painel.innerHTML = `
     <header class="ia-topo">
-      <div><strong>Pergunte às notícias</strong><small>Respostas com trechos das notícias publicadas aqui</small></div>
+      <strong>Pergunte às notícias</strong>
       <button type="button" class="ia-fechar" aria-label="Fechar">✕</button>
     </header>
     <div class="ia-msgs" aria-live="polite"></div>
     <form class="ia-form">
-      <textarea name="p" rows="1" maxlength="300" placeholder="Ex.: preço do leite no Paraná" aria-label="Sua pergunta" required></textarea>
-      <button type="submit" class="ia-enviar" aria-label="Perguntar">➤</button>
-    </form>
-    <p class="ia-aviso">Clique na notícia para ler o texto completo.</p>`;
+      <textarea name="p" rows="1" maxlength="300" placeholder="Pergunte sobre o leite…" aria-label="Sua pergunta" required></textarea>
+      <button type="submit" class="ia-enviar" aria-label="Perguntar"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+    </form>`;
 
   document.body.append(botao, painel);
   const msgs = painel.querySelector('.ia-msgs');
@@ -172,7 +170,7 @@ function montar() {
   };
 
   async function responder(texto, rolar = true) {
-    balao('user', esc(texto));
+    const q = balao('user', esc(texto));
     const resp = balao('assistant', '<span class="ia-digitando" aria-label="Procurando"><i></i><i></i><i></i></span>');
     try {
       resp.innerHTML = respostaHtml(texto, await carregarIndice());
@@ -180,13 +178,13 @@ function montar() {
       resp.classList.add('ia-msg--erro');
       resp.textContent = 'Não consegui carregar as notícias agora. Verifique a internet e tente de novo.';
     }
-    if (rolar) resp.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    if (rolar) msgs.scrollTo({ top: q.offsetTop - 8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
 
   async function desenhar() {
     msgs.innerHTML = '';
-    balao('assistant', 'Olá! Pergunte sobre preços, mercado, sanidade, genética, leis ou os episódios do CowTalk. Eu mostro as notícias do site que tratam do assunto, com o trecho que responde.');
     if (!perguntas.length) {
+      balao('intro', '<p class="ia-boas">O que você quer saber?</p><p class="ia-sub">Busco nas notícias do CowTalk News e mostro o trecho que responde.</p>');
       const sug = document.createElement('div');
       sug.className = 'ia-sugestoes';
       sug.innerHTML = SUGESTOES.map((s) => `<button type="button">${esc(s)}</button>`).join('');
@@ -200,7 +198,7 @@ function montar() {
   function perguntar(texto) {
     texto = texto.trim();
     if (!texto) return;
-    msgs.querySelector('.ia-sugestoes')?.remove();
+    msgs.querySelectorAll('.ia-sugestoes, .ia-msg--intro').forEach((el) => el.remove());
     perguntas.push(texto);
     guardar();
     campo.value = '';
