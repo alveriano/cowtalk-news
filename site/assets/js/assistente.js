@@ -151,64 +151,104 @@ let perguntas = [];
 try { perguntas = JSON.parse(sessionStorage.getItem(GUARDA) || '[]'); } catch { perguntas = []; }
 const guardar = () => { try { sessionStorage.setItem(GUARDA, JSON.stringify(perguntas.slice(-10))); } catch { /* sem armazenamento */ } };
 
+const BRILHO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="url(#ia-grad)" d="M11 2.5c.5 4.6 2.9 7 7.5 7.5-4.6.5-7 2.9-7.5 7.5-.5-4.6-2.9-7-7.5-7.5 4.6-.5 7-2.9 7.5-7.5Z"/><path fill="url(#ia-grad)" d="M18.5 14.5c.25 2.1 1.4 3.25 3.5 3.5-2.1.25-3.25 1.4-3.5 3.5-.25-2.1-1.4-3.25-3.5-3.5 2.1-.25 3.25-1.4 3.5-3.5Z"/></svg>';
+const semMovimento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// Escreve a resposta palavra por palavra, como um assistente
+async function digitar(el) {
+  const alvo = el.querySelector('.ia-resposta');
+  const depois = [...el.children].filter((c) => c !== alvo);
+  if (!alvo || semMovimento()) return;
+  const texto = alvo.textContent;
+  const partes = texto.split(/(\s+)/);
+  depois.forEach((c) => { c.style.opacity = '0'; });
+  alvo.textContent = '';
+  const passo = Math.max(8, Math.min(28, 1400 / partes.length));
+  for (let i = 0; i < partes.length; i += 2) {
+    alvo.textContent += partes[i] + (partes[i + 1] || '');
+    await espera(passo);
+  }
+  depois.forEach((c) => { c.style.transition = 'opacity 300ms ease'; c.style.opacity = '1'; });
+}
+
 function montar() {
   const botao = document.createElement('button');
   botao.className = 'ia-botao';
   botao.type = 'button';
   botao.setAttribute('aria-haspopup', 'dialog');
-  botao.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm3 6a1.3 1.3 0 1 0 0 2.6A1.3 1.3 0 0 0 7 10Zm5 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6Zm5 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6Z"/></svg><span>Pergunte às notícias</span>';
+  botao.innerHTML = `<span class="ia-botao-ico">${BRILHO}</span><span class="ia-botao-txt">Assistente</span>`;
 
   const painel = document.createElement('dialog');
   painel.className = 'ia-painel';
-  painel.setAttribute('aria-label', 'Pergunte às notícias do CowTalk News');
+  painel.setAttribute('aria-label', 'Assistente do CowTalk News');
   painel.innerHTML = `
     <button type="button" class="ia-fechar" aria-label="Fechar">✕</button>
     <div class="ia-msgs" aria-live="polite"></div>
+    <div class="ia-vazio" aria-hidden="true"><span class="ia-orbe">${BRILHO}</span><p>Como posso ajudar?</p></div>
     <form class="ia-form">
       <textarea name="p" rows="1" maxlength="300" placeholder="Pergunte algo sobre o leite…" aria-label="Sua pergunta" required></textarea>
       <button type="submit" class="ia-enviar" aria-label="Perguntar"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 19V5M5 12l7-7 7 7"/></svg></button>
     </form>`;
 
-  document.body.append(botao, painel);
+  // degradê do ícone, definido uma vez num SVG que nunca fica escondido
+  const defs = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  defs.setAttribute('aria-hidden', 'true');
+  defs.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+  defs.innerHTML = '<defs><linearGradient id="ia-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5d58a"/><stop offset=".55" stop-color="#d9a441"/><stop offset="1" stop-color="#b8742a"/></linearGradient></defs>';
+  document.body.append(defs, botao, painel);
   const msgs = painel.querySelector('.ia-msgs');
   const form = painel.querySelector('.ia-form');
   const campo = form.elements.p;
+  const enviar = form.querySelector('.ia-enviar');
+  let ocupado = false;
+  const vazio = () => painel.classList.toggle('ia-painel--vazio', !msgs.children.length);
 
   const balao = (role, html) => {
     const el = document.createElement('div');
     el.className = `ia-msg ia-msg--${role}`;
-    el.innerHTML = html;
+    if (role === 'assistant') {
+      el.innerHTML = `<span class="ia-avatar">${BRILHO}</span><div class="ia-corpo">${html}</div>`;
+    } else el.innerHTML = html;
     msgs.append(el);
+    vazio();
     return el;
   };
 
-  async function responder(texto, rolar = true) {
+  async function responder(texto, animar = true) {
     const q = balao('user', esc(texto));
-    const resp = balao('assistant', '<span class="ia-digitando" aria-label="Procurando"><i></i><i></i><i></i></span>');
+    const resp = balao('assistant', '<span class="ia-pensando">Pensando…</span>');
+    const corpo = resp.querySelector('.ia-corpo');
+    if (animar) msgs.scrollTo({ top: q.offsetTop - 8, behavior: semMovimento() ? 'auto' : 'smooth' });
     try {
-      resp.innerHTML = respostaHtml(texto, await carregarIndice());
+      const [idx] = await Promise.all([carregarIndice(), animar ? espera(650) : null]);
+      corpo.innerHTML = respostaHtml(texto, idx);
+      if (animar) await digitar(corpo);
     } catch {
       resp.classList.add('ia-msg--erro');
-      resp.textContent = 'Não consegui carregar as notícias agora. Verifique a internet e tente de novo.';
+      corpo.textContent = 'Não consegui responder agora. Verifique a internet e tente de novo.';
     }
-    if (rolar) msgs.scrollTo({ top: q.offsetTop - 8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
 
   async function desenhar() {
     msgs.innerHTML = '';
     for (const q of perguntas) await responder(q, false);
+    vazio();
     msgs.scrollTop = msgs.scrollHeight;
   }
 
-  function perguntar(texto) {
+  async function perguntar(texto) {
     texto = texto.trim();
-    if (!texto) return;
-    msgs.querySelectorAll('.ia-sugestoes, .ia-msg--intro').forEach((el) => el.remove());
+    if (!texto || ocupado) return;
+    ocupado = true;
+    enviar.disabled = true;
     perguntas.push(texto);
     guardar();
     campo.value = '';
     ajustar();
-    responder(texto);
+    await responder(texto);
+    ocupado = false;
+    enviar.disabled = false;
   }
 
   function ajustar() { campo.style.height = 'auto'; campo.style.height = `${Math.min(campo.scrollHeight, 120)}px`; }
