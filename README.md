@@ -23,6 +23,26 @@ Portal de notícias diárias da pecuária leiteira, do CowTalk Podcast.
 
 Enquanto as tabelas não existem, o build usa `tools/conteudo.json` (conteúdo inicial).
 
+## Assistente com IA
+
+Botão **Pergunte ao CowTalk** em todas as páginas do site. O leitor pergunta e o Claude responde com base nas notícias publicadas, com link para cada uma.
+
+- Código do servidor: `supabase/functions/assistente/index.ts` (Supabase Edge Function). A chave da Anthropic fica só nos segredos do Supabase, nunca no site.
+- Código do site: `site/assets/js/assistente.js` e o bloco “Assistente com IA” em `site.css`.
+- Contexto enviado ao Claude: as 30 publicações mais recentes com texto completo e as 150 anteriores só com título, resumo e link. Atualiza a cada 5 minutos.
+- Limites: 20 perguntas a cada 10 minutos por IP, 1.200 caracteres por pergunta, 12 mensagens de histórico.
+
+Para ativar (uma vez, no Mac, com a [CLI do Supabase](https://supabase.com/docs/guides/cli)):
+
+```bash
+supabase login
+supabase link --project-ref ekkxiwasmwhhotblbvpi
+supabase secrets set ANTHROPIC_API_KEY=sk-ant-...
+supabase functions deploy assistente --no-verify-jwt
+```
+
+A chave da Anthropic se cria em platform.claude.com → API Keys. Defina lá um limite de gasto mensal.
+
 ## Comandos
 
 ```bash
