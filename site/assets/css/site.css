@@ -123,10 +123,11 @@ p { text-wrap: pretty; }
 .rotulo { font: 600 11.5px/1.3 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ouro); margin: 0 0 14px; }
 .pill {
   display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px;
-  font: 600 11.5px/1 var(--sans); letter-spacing: 0.04em; color: var(--ouro); background: var(--ouro-fundo);
+  font: 600 11.5px/1 var(--sans); letter-spacing: 0.04em; color: var(--cat, var(--ouro)); background: color-mix(in oklab, var(--cat, var(--ouro)) 15%, transparent);
   position: relative; z-index: 2;
 }
 .pill--ep { color: #1a1408; background: var(--ouro); }
+.pill[data-cat] { box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--cat) 30%, transparent); }
 .card-meta { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--texto-3); flex-wrap: wrap; }
 
 .media { position: relative; overflow: hidden; border-radius: var(--raio); background: var(--sup-2); aspect-ratio: 16 / 10; }
@@ -674,3 +675,28 @@ select.conta-entrada { appearance: auto; }
 .conta-form[hidden], .conta-abas[hidden], [data-pag-painel][hidden] { display: none; }
 [data-so-admin][hidden] { display: none !important; }
 .conta-admin { border-color: color-mix(in oklab, var(--ouro) 45%, transparent); }
+
+/* ---------- Cor de cada categoria ----------
+   Categoria nova criada no painel fica dourada até ganhar uma linha aqui. */
+[data-cat="mercado"]    { --cat: #5bb8f0; } /* azul */
+[data-cat="gestao"]     { --cat: #b392f0; } /* roxo */
+[data-cat="sanidade"]   { --cat: #ef7d7d; } /* vermelho */
+[data-cat="tecnologia"] { --cat: #4fd1c5; } /* turquesa */
+[data-cat="politica"]   { --cat: #f0a35b; } /* laranja */
+[data-cat="genetica"]   { --cat: #8fd16a; } /* verde */
+
+/* menu do topo: um ponto com a cor da categoria; a página atual fica colorida */
+.topo-nav a[data-cat]::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--cat, var(--ouro)); margin: 0 7px 0.15em 0; vertical-align: middle; opacity: 0.85; }
+.topo-nav a[data-cat][aria-current="page"] { color: var(--cat, var(--ouro)); }
+/* título da seção e da página da categoria */
+.secao--cat[data-cat] .secao-titulo::before { background: var(--cat); }
+.secao--cat[data-cat] { --ouro-claro: color-mix(in oklab, var(--cat) 75%, white); }
+.secao--cat[data-cat] .link-mais { color: var(--cat); }
+.lista-topo[data-cat] .rotulo { color: var(--cat); }
+.lista-topo[data-cat] .lista-titulo { text-decoration: underline; text-decoration-color: var(--cat); text-decoration-thickness: 4px; text-underline-offset: 10px; }
+/* atalhos e filtros */
+.chip-cat[data-cat] { border-color: color-mix(in oklab, var(--cat) 45%, transparent); }
+.chip-cat[data-cat]::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--cat); margin-right: 8px; }
+@media (hover: hover) { .chip-cat[data-cat]:hover { border-color: var(--cat); color: var(--cat); } }
+.filtro-chips .chip-cat[data-cat][aria-pressed="true"] { background: var(--cat); border-color: var(--cat); color: #10100e; }
+.filtro-chips .chip-cat[data-cat][aria-pressed="true"]::before { background: #10100e; }

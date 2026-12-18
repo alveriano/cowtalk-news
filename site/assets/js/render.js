@@ -105,8 +105,9 @@ function pill(ctx, p, comLink = false) {
   const nome = p.tipo === 'episodio' ? (quadroNome(ctx, p.quadro) || 'Episódio') : catNome(ctx, p.categoria);
   if (!nome) return '';
   const cls = `pill${p.tipo === 'episodio' ? ' pill--ep' : ''}`;
-  if (comLink && p.categoria && p.tipo !== 'episodio') return `<a class="${cls}" href="${urlCat(ctx, p.categoria)}">${esc(nome)}</a>`;
-  return `<span class="${cls}">${esc(nome)}</span>`;
+  const cat = p.tipo !== 'episodio' && p.categoria ? ` data-cat="${esc(p.categoria)}"` : '';
+  if (comLink && p.categoria && p.tipo !== 'episodio') return `<a class="${cls}"${cat} href="${urlCat(ctx, p.categoria)}">${esc(nome)}</a>`;
+  return `<span class="${cls}"${cat}>${esc(nome)}</span>`;
 }
 
 function media(ctx, p, { sizes = '(min-width: 1100px) 33vw, 100vw', eager = false } = {}) {
@@ -147,7 +148,7 @@ export function indicadores(ctx) {
 }
 
 function navLinks(ctx) {
-  return ctx.cats.slice(0, 6).map((c) => `<a href="${urlCat(ctx, c.slug)}" data-nav="${esc(c.slug)}">${esc(c.nome)}</a>`).join('');
+  return ctx.cats.slice(0, 6).map((c) => `<a href="${urlCat(ctx, c.slug)}" data-nav="${esc(c.slug)}" data-cat="${esc(c.slug)}">${esc(c.nome)}</a>`).join('');
 }
 
 function social(ctx) {
@@ -373,7 +374,7 @@ export function faixaPatrocinio(ctx, onde = '') {
 // um bloco por categoria: a notícia mais recente em destaque e as seguintes em lista
 function blocoCategoria(ctx, c, lista) {
   const [lider, ...resto] = lista;
-  return `<section class="secao secao--cat" id="cat-${esc(c.slug)}" aria-labelledby="t-cat-${esc(c.slug)}">
+  return `<section class="secao secao--cat" data-cat="${esc(c.slug)}" id="cat-${esc(c.slug)}" aria-labelledby="t-cat-${esc(c.slug)}">
   <div class="secao-topo">
     <h2 class="secao-titulo" id="t-cat-${esc(c.slug)}"><a href="${urlCat(ctx, c.slug)}">${esc(c.nome)}</a></h2>
     <a class="link-mais" href="${urlCat(ctx, c.slug)}">Ver tudo em ${esc(c.nome)} ${ICO.seta}</a>
@@ -435,7 +436,7 @@ ${eps}
 </section>
 ${porCategoria.length ? `<nav class="editorias" aria-label="Notícias por categoria">
   <span class="rotulo">Por categoria</span>
-  <div class="editorias-lista">${porCategoria.map(({ cat }) => `<a class="chip-cat" href="#cat-${esc(cat.slug)}">${esc(cat.nome)}</a>`).join('')}</div>
+  <div class="editorias-lista">${porCategoria.map(({ cat }) => `<a class="chip-cat" data-cat="${esc(cat.slug)}" href="#cat-${esc(cat.slug)}">${esc(cat.nome)}</a>`).join('')}</div>
 </nav>
 ${porCategoria.map(({ cat, posts }) => blocoCategoria(ctx, cat, posts)).join('\n')}` : ''}`;
 }
@@ -449,7 +450,7 @@ export function paginaEpisodios(ctx, { titulo, descricao, posts }) {
     <span class="filtro-rotulo" id="f-${chave}">${nome}</span>
     <div class="filtro-chips">
       <button class="chip-cat" type="button" data-filtro="${chave}" data-valor="" aria-pressed="true">Todos <span class="chip-n">${posts.length}</span></button>
-      ${itens.map((i) => `<button class="chip-cat" type="button" data-filtro="${chave}" data-valor="${esc(i.slug)}" aria-pressed="false">${esc(i.nome)} <span class="chip-n">${i.n}</span></button>`).join('')}
+      ${itens.map((i) => `<button class="chip-cat" type="button" data-filtro="${chave}" data-valor="${esc(i.slug)}"${chave === 'assunto' ? ` data-cat="${esc(i.slug)}"` : ''} aria-pressed="false">${esc(i.nome)} <span class="chip-n">${i.n}</span></button>`).join('')}
     </div>
   </div>`;
   return `<header class="lista-topo">
@@ -472,7 +473,7 @@ ${faixaPatrocinio(ctx, 'lista')}
 }
 
 export function paginaLista(ctx, { titulo, descricao, posts, temMais, filtro, vazio }) {
-  return `<header class="lista-topo">
+  return `<header class="lista-topo"${filtro?.categoria ? ` data-cat="${esc(filtro.categoria)}"` : ''}>
   <p class="rotulo">${esc(descricao || '')}</p>
   <h1 class="lista-titulo">${esc(titulo)}</h1>
 </header>
