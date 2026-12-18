@@ -131,7 +131,7 @@ await salvar('404.html', layout(ctx, { pagina: '404', titulo: 'Página não enco
 const textoPuro = (s) => String(s || '')
   .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
   .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
-  .replace(/^#+\s*/gm, '').replace(/^[-*]\s+/gm, '').replace(/^>\s?/gm, '')
+  .replace(/^#+\s*(.+?)\s*$/gm, (_, h) => (/[.!?:]$/.test(h) ? h : `${h}.`)).replace(/^[-*]\s+/gm, '').replace(/^>\s?/gm, '')
   .replace(/[*_`]+/g, '').replace(/\s*\n+\s*/g, ' ').trim();
 const nomeCat = Object.fromEntries(cats.map((c) => [c.slug, c.nome]));
 await salvar('busca.json', JSON.stringify(posts.map((p) => ({

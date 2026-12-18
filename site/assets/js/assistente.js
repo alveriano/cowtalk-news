@@ -1,7 +1,7 @@
 // "Pergunte às notícias": botão flutuante e painel que respondem com trechos das notícias publicadas.
 // Roda todo no navegador, sem IA paga: busca no índice busca.json gerado pelo build.mjs.
 import { BASE } from './config.js';
-import { esc, fmtData } from './render.js';
+import { esc } from './render.js';
 
 const GUARDA = 'cn-pergunte';
 const MAX_RESULTADOS = 4;
@@ -18,14 +18,14 @@ eu tu ele ela nos vos eles elas me te lhe mim meu minha seu sua seus suas nosso 
 muitos muitas pouco tudo todo toda todos todas algum alguma alguns algumas ser estar ter haver foi era sao são esta está estao estão
 tem têm teve vai vao vão pode podem fica ficou saiu sai teve houve ha há hoje ontem agora ultima ultimas última últimas recente recentes semana novidade novidades destaque destaques sabe saber quero queria gostaria falar fala
 noticia noticias notícia notícias materia matéria site cowtalk news alguma algo coisa coisas existe existem tem teve qual quanto quanta
-quantos quantas o que oque porque por que pq vc voce você me diga diz dizer explica explique`.split(/\s+/).map(sem));
+quantos quantas o que oque porque por que pq vc voce você me diga diz dizer explica explique fonte fontes link links reportagem reportagens leia ler mostra mostre mostrar`.split(/\s+/).map(sem));
 
 // Termos parecidos que o leitor pode usar
 const SINONIMOS = {
   preco: ['valor', 'cotacao', 'pago', 'remuneracao'], valor: ['preco'], cotacao: ['preco'],
   vacina: ['vacinacao', 'imunizacao'], vacinacao: ['vacina'], doenca: ['sanidade', 'surto', 'foco'],
   imposto: ['tributaria', 'tributario', 'icms', 'cbs', 'ibs'], tributo: ['tributaria', 'imposto'],
-  importacao: ['importacoes', 'importado', 'importados'], exportacao: ['exportacoes'],
+  importacao: ['importacoes', 'importado', 'importados'], importado: ['importacao', 'importacoes'], importados: ['importacao'], exportacao: ['exportacoes'],
   custo: ['custos', 'insumo', 'insumos'], custa: ['custo'], custam: ['custo'], produzir: ['producao'], gasto: ['custo'], chuva: ['chuvas', 'temporal', 'temporais', 'enchente'],
   calor: ['estresse', 'termico', 'temperatura'], lei: ['projeto', 'senado', 'camara'],
 };
@@ -83,7 +83,7 @@ function pontuar(doc, lista, peso, idx) {
 function buscar(pergunta, idx) {
   const { principais, extras } = termos(pergunta);
   const recentes = /\b(ultimas?|recentes?|semana|novidades?|hoje|destaques?)\b/.test(sem(pergunta));
-  if (!principais.length) return { lista: recentes ? idx.docs.slice(0, MAX_RESULTADOS) : [], principais };
+  if (!principais.length) return { lista: recentes ? idx.docs.slice(0, MAX_RESULTADOS) : [], principais, recentes };
   const agora = Date.now();
   const notas = idx.docs.map((d) => {
     let s = pontuar(d, principais, 1, idx) + pontuar(d, extras, 0.4, idx);
@@ -96,38 +96,54 @@ function buscar(pergunta, idx) {
     s *= 1 + (recentes ? 0.8 : 0.25) * Math.exp(-dias / 30);
     return { d, s, cobre };
   }).filter((n) => n.s > 0).sort((a, b) => b.s - a.s);
+  // Perguntas de preço ou quantidade: a melhor resposta é a que traz o número (R$, %, litros)
+  if (/\b(preco|precos|quanto|quanta|valor|cotacao|custa|custo|paga|pago)\b/.test(sem(pergunta))) {
+    for (const n of notas.slice(0, 6)) {
+      const frase = resposta(n.d, principais);
+      const rs = new Set(palavras(frase).map(radical));
+      const cobreFrase = principais.filter((r) => rs.has(r)).length / principais.length;
+      if (cobreFrase >= 0.5 && /R\$\s?\d|\d+(,\d+)?\s?%|\d\s?(mil\s)?(litros|l\b)/.test(frase)) n.s *= 1.5;
+    }
+    notas.sort((a, b) => b.s - a.s);
+  }
   const melhor = notas[0]?.s || 0;
   const lista = notas.filter((n) => n.s >= melhor * 0.35 && (principais.length < 3 || n.cobre >= 0.34)).slice(0, MAX_RESULTADOS).map((n) => n.d);
-  return { lista, principais: [...principais, ...extras] };
+  return { lista, principais: [...principais, ...extras], recentes };
 }
 
-// Frase da notícia que mais responde à pergunta, com as palavras encontradas em destaque
-function trecho(doc, rads) {
-  let melhor = null;
-  let nota = -1;
-  for (const f of doc.frases) {
+// Resposta: a frase da notícia que mais responde à pergunta (e a seguinte, se ela for curta)
+function resposta(doc, rads) {
+  let i = -1;
+  let nota = 0.99;
+  doc.frases.forEach((f, k) => {
     const rs = new Set(palavras(f).map(radical));
-    const n = rads.filter((r) => rs.has(r)).length + (/\d/.test(f) ? 0.3 : 0);
-    if (n > nota) { nota = n; melhor = f; }
-  }
-  const txt = (nota >= 1 && melhor) || doc.r;
-  const limpo = txt.length > 320 ? `${txt.slice(0, 317).replace(/\s+\S*$/, '')}…` : txt;
-  return esc(limpo).replace(/[\p{L}\p{N}]+/gu, (w) => (rads.includes(radical(sem(w))) && w.length > 2 ? `<mark>${w}</mark>` : w));
+    const n = rads.filter((r) => rs.has(r)).length + (/\d/.test(f) ? 0.3 : 0) - k * 0.01;
+    if (n > nota) { nota = n; i = k; }
+  });
+  if (i < 0) return doc.r;
+  let txt = doc.frases[i];
+  if (txt.length < 160 && doc.frases[i + 1]) txt += ` ${doc.frases[i + 1]}`;
+  return txt.length > 420 ? `${txt.slice(0, 417).replace(/\s+\S*$/, '')}…` : txt;
 }
+
+const dataCurta = (iso) => new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(iso)).replace(/\./g, '');
+const linkNoticia = (d) => `${BASE}noticia/${encodeURIComponent(d.s)}/`;
 
 function respostaHtml(pergunta, idx) {
-  const { lista, principais } = buscar(pergunta, idx);
+  const { lista, principais, recentes } = buscar(pergunta, idx);
   if (!lista.length) {
-    return '<p>Não achei nada sobre isso nas notícias do site.</p><p class="ia-dica">Tente outras palavras: o assunto, a cidade ou o órgão (Cepea, Embrapa, Conab…).</p>';
+    return '<p>Não encontrei isso nas notícias do site.</p><p class="ia-dica">Tente outras palavras: o assunto, a cidade ou o órgão (Cepea, Embrapa, Conab…).</p>';
   }
-  const itens = lista.map((d) => `
-    <a class="ia-res" href="${BASE}noticia/${esc(d.s)}/">
-      <span class="ia-res-meta">${esc(fmtData(d.d))}${d.cn ? ` · ${esc(d.cn)}` : ''}</span>
-      <strong>${esc(d.t)}</strong>
-      <span class="ia-res-trecho">${trecho(d, principais)}</span>
-    </a>`).join('');
-  const qtd = lista.length === 1 ? '1 notícia' : `${lista.length} notícias`;
-  return `<p class="ia-conta">${qtd}</p><div class="ia-lista">${itens}</div>`;
+  if (recentes && !principais.length) {
+    return `<p>As mais recentes no site:</p><ul class="ia-recentes">${lista.map((d) => `<li><a href="${linkNoticia(d)}">${esc(d.t)}</a></li>`).join('')}</ul>`;
+  }
+  const d = lista[0];
+  // A notícia só aparece quando o leitor pede (notícia, fonte, link, matéria…)
+  const pedeNoticia = /\b(noticias?|materias?|reportagens?|links?|fontes?|leia|ler mais|onde (li|saiu|vi))\b/.test(sem(pergunta));
+  const fonte = pedeNoticia
+    ? `<a class="ia-fonte" href="${linkNoticia(d)}">${esc(d.t)} · ${esc(dataCurta(d.d))}<span aria-hidden="true">↗</span></a>`
+    : '';
+  return `<p class="ia-resposta">${esc(resposta(d, principais))}</p>${fonte}`;
 }
 
 // ---------- Painel ----------
@@ -146,13 +162,10 @@ function montar() {
   painel.className = 'ia-painel';
   painel.setAttribute('aria-label', 'Pergunte às notícias do CowTalk News');
   painel.innerHTML = `
-    <header class="ia-topo">
-      <strong>Pergunte às notícias</strong>
-      <button type="button" class="ia-fechar" aria-label="Fechar">✕</button>
-    </header>
+    <button type="button" class="ia-fechar" aria-label="Fechar">✕</button>
     <div class="ia-msgs" aria-live="polite"></div>
     <form class="ia-form">
-      <textarea name="p" rows="1" maxlength="300" placeholder="Pergunte sobre o leite…" aria-label="Sua pergunta" required></textarea>
+      <textarea name="p" rows="1" maxlength="300" placeholder="Pergunte algo sobre o leite…" aria-label="Sua pergunta" required></textarea>
       <button type="submit" class="ia-enviar" aria-label="Perguntar"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 19V5M5 12l7-7 7 7"/></svg></button>
     </form>`;
 
@@ -183,14 +196,6 @@ function montar() {
 
   async function desenhar() {
     msgs.innerHTML = '';
-    if (!perguntas.length) {
-      balao('intro', '<p class="ia-boas">O que você quer saber?</p><p class="ia-sub">Busco nas notícias do CowTalk News e mostro o trecho que responde.</p>');
-      const sug = document.createElement('div');
-      sug.className = 'ia-sugestoes';
-      sug.innerHTML = SUGESTOES.map((s) => `<button type="button">${esc(s)}</button>`).join('');
-      sug.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) perguntar(b.textContent); });
-      msgs.append(sug);
-    }
     for (const q of perguntas) await responder(q, false);
     msgs.scrollTop = msgs.scrollHeight;
   }
