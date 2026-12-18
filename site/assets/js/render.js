@@ -82,6 +82,7 @@ export const ICO = {
   pausa: I('<path d="M8 5.5v13M16 5.5v13" stroke-width="3"/>'),
   seta: I('<path d="M5 12h14M13 6l6 6-6 6"/>'),
   voltar: I('<path d="M19 12H5M11 6l-6 6 6 6"/>'),
+  baixo: I('<path d="m6 9 6 6 6-6"/>'),
   link: I('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'),
   check: I('<path d="m5 12.5 4.5 4.5L19 7.5"/>'),
   whatsapp: I('<path d="M4 20l1.3-3.8A8 8 0 1 1 8 18.9z"/><path d="M9.2 8.6c.2 2.6 2.6 5 5.2 5.3l1.1-1.2-1.8-.9-.8.8a4.6 4.6 0 0 1-2.4-2.4l.8-.8-.9-1.8z" fill="currentColor" stroke="none"/>'),
@@ -147,8 +148,23 @@ export function indicadores(ctx) {
 </div>`;
 }
 
-function navLinks(ctx) {
-  return ctx.cats.slice(0, 6).map((c) => `<a href="${urlCat(ctx, c.slug)}" data-nav="${esc(c.slug)}" data-cat="${esc(c.slug)}">${esc(c.nome)}</a>`).join('');
+// "Categorias" no topo: ao passar o mouse (ou clicar), abre um painel com todas, cada uma com a manchete mais recente
+function navLinks(ctx, atual) {
+  const naCat = ctx.cats.some((c) => c.slug === atual);
+  const itens = ctx.cats.map((c) => {
+    const ult = ctx.porCat?.[c.slug]?.[0];
+    return `<a class="nav-cat" href="${urlCat(ctx, c.slug)}" data-nav="${esc(c.slug)}" data-cat="${esc(c.slug)}"${c.slug === atual ? ' aria-current="page"' : ''}>
+        <span class="nav-cat-nome">${esc(c.nome)}</span>
+        ${ult ? `<span class="nav-cat-ult">${esc(ult.titulo)}</span>` : ''}
+      </a>`;
+  }).join('');
+  return `<div class="nav-cats" data-nav-cats>
+      <button class="nav-cats-botao" type="button" aria-expanded="false" aria-controls="painel-cats"${naCat ? ' data-atual' : ''}>Categorias ${ICO.baixo}</button>
+      <div class="nav-painel" id="painel-cats">
+        <div class="nav-painel-grade">${itens}</div>
+        <a class="nav-painel-todas" href="${ctx.base}noticias/">Todas as notícias ${ICO.seta}</a>
+      </div>
+    </div>`;
 }
 
 function social(ctx) {
@@ -171,7 +187,8 @@ function header(ctx, atual) {
     <nav class="topo-nav" aria-label="Categorias">
       <a href="${ctx.base}"${atual === 'inicio' ? ' aria-current="page"' : ''}>Início</a>
       <a href="${ctx.base}episodios/"${atual === 'episodios' ? ' aria-current="page"' : ''}>Episódios</a>
-      ${navLinks(ctx)}
+      ${navLinks(ctx, atual)}
+      <a href="${ctx.base}noticias/"${atual === 'noticias' ? ' aria-current="page"' : ''}>Notícias</a>
     </nav>
     <div class="topo-acoes">
       <button class="btn-icone" type="button" data-abrir-busca aria-label="Buscar notícias">${ICO.busca}</button>
@@ -330,8 +347,14 @@ ${dialogos(ctx)}
 // faixa do patrocinador (editável no painel, em Configurações do site)
 // no topo e nas listas, as mensagens ("takes") passam uma de cada vez, com a foto ao lado
 export function faixaPatrocinio(ctx, onde = '') {
-  const f = ctx.config.patrocinio;
-  if (!f?.ativo || !f.link || !seguro(f.link)) return '';
+  const marcas = [ctx.config.patrocinio, ...(Array.isArray(ctx.config.patrocinios_extra) ? ctx.config.patrocinios_extra : [])]
+    .filter((f) => f?.ativo && f.link && seguro(f.link));
+  if (marcas.length < 2) return marcas.length ? umaFaixa(ctx, marcas[0], onde) : '';
+  // várias marcas: todas vão na página e o app.js mostra uma por vez, alternando a cada página aberta
+  return `<div class="pat-grupo" data-pat-grupo>${marcas.map((f, i) => umaFaixa(ctx, f, onde, i ? ' hidden' : '')).join('')}</div>`;
+}
+
+function umaFaixa(ctx, f, onde, extra = '') {
   const logo = imgSrc(f.logo_url, ctx.base);
   const logoHtml = logo ? `<img class="patrocinio-logo" src="${esc(logo)}" alt="${esc(f.marca || '')}" loading="${onde === 'artigo' ? 'lazy' : 'eager'}" decoding="async">` : `<strong class="patrocinio-marca">${esc(f.marca || '')}</strong>`;
   const botao = f.botao ? `<span class="patrocinio-botao">${esc(f.botao)} ${ICO.seta}</span>` : '';
@@ -341,7 +364,7 @@ export function faixaPatrocinio(ctx, onde = '') {
 
   if (onde === 'artigo' || !takes.length) {
     const t = takes[0] || f;
-    return `<aside class="patrocinio${onde ? ` patrocinio--${onde}` : ''}" aria-label="Patrocínio">
+    return `<aside class="patrocinio${onde ? ` patrocinio--${onde}` : ''}" aria-label="Patrocínio"${extra}>
   ${abre}
     <span class="patrocinio-selo">Patrocínio</span>
     ${logoHtml}
@@ -354,7 +377,7 @@ export function faixaPatrocinio(ctx, onde = '') {
   const primeiraFoto = takes.find((t) => t.imagem)?.imagem;
   const fotos = primeiraFoto ? takes.map((t, i) => `<img class="${i ? '' : 'on'}" src="${esc(imgSrc(t.imagem || primeiraFoto, ctx.base))}" alt="" sizes="(min-width: 760px) 44vw, 100vw" ${i ? 'loading="lazy"' : ''} decoding="async">`).join('') : '';
   const varios = takes.length > 1;
-  return `<aside class="patrocinio patrocinio--${onde || 'topo'} patrocinio--rotativo${fotos ? '' : ' patrocinio--sem-foto'}" aria-label="Patrocínio" data-pat>
+  return `<aside class="patrocinio patrocinio--${onde || 'topo'} patrocinio--rotativo${fotos ? '' : ' patrocinio--sem-foto'}" aria-label="Patrocínio" data-pat${extra}>
   ${abre}
     <span class="pat-corpo">
       <span class="pat-cabeca">${logoHtml}<span class="patrocinio-selo">Patrocínio</span></span>

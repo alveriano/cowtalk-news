@@ -49,6 +49,26 @@ export const DEFAULT_CONFIG = {
       { titulo: 'Mais de 1.400 fazendas conectadas', texto: 'Mais de 1 milhão de vacas monitoradas com tecnologia 100% brasileira, há 16 anos.', imagem: 'img/patrocinio/cowmed-5-fazendas.webp' },
     ],
   },
+  // outros patrocinadores: a faixa alterna as marcas a cada página aberta
+  // textos tirados do site oficial da DeLaval Brasil (delaval.com/pt-br), dezembro de 2026
+  patrocinios_extra: [
+    {
+      ativo: true,
+      marca: 'DeLaval',
+      titulo: 'Ordenha robotizada DeLaval VMS™ V300',
+      texto: 'Cada vaca ordenhada de acordo com a sua necessidade, com menos horas de trabalho por litro de leite.',
+      botao: 'Conheça a DeLaval',
+      link: 'https://www.delaval.com/pt-br/?utm_source=cowtalk-news&utm_medium=faixa',
+      logo_url: 'img/patrocinio-delaval.svg',
+      takes: [
+        { titulo: 'Ordenha robotizada DeLaval VMS™ V300', texto: 'Cada vaca ordenhada de acordo com a sua necessidade, com menos horas de trabalho por litro de leite.', imagem: 'img/patrocinio/delaval-1-vms.webp' },
+        { titulo: 'Prenhez e cio durante a ordenha', texto: 'O VMS™ V310 com DeLaval RePro™ faz análise de prenhez e detecta o cio enquanto a vaca é ordenhada.', imagem: 'img/patrocinio/delaval-2-repro.webp' },
+        { titulo: 'Ordenha rotatória DeLaval Série E', texto: 'Mais fluxo de vacas e menos tempo de operação em cada ordenha.', imagem: 'img/patrocinio/delaval-3-rotatoria.webp' },
+        { titulo: 'A fazenda inteira no DeLaval Plus', texto: 'Rebanho, ordenha e equipamentos numa só plataforma online, de qualquer lugar e em qualquer dispositivo.', imagem: 'img/patrocinio/delaval-4-plus.webp' },
+        { titulo: 'Desenvolvido com os produtores', texto: 'Tecnologia para ordenha, alimentação, bem-estar animal e gestão da fazenda leiteira.', imagem: 'img/patrocinio/delaval-5-produtores.webp' },
+      ],
+    },
+  ],
 };
 
 export async function getConfig() {

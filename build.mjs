@@ -47,6 +47,8 @@ async function doBanco() {
 }
 const [config, cats, posts] = process.env.CONTEUDO ? await doArquivo(process.env.CONTEUDO) : await doBanco();
 const ctx = { base: BASE, siteUrl: SITE_URL, config, cats, versao: Date.now().toString(36) };
+// manchete mais recente de cada categoria, para o painel "Categorias" do topo
+ctx.porCat = Object.fromEntries(cats.map((c) => [c.slug, posts.filter((p) => p.tipo !== 'episodio' && p.categoria === c.slug).slice(0, 1)]));
 console.log(`${posts.length} publicações, ${cats.length} categorias`);
 
 await rm(DIST, { recursive: true, force: true });

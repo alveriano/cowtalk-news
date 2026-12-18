@@ -47,6 +47,21 @@ function topo() {
   ver();
 }
 
+// ---------- Painel "Categorias" do topo: abre ao passar o mouse; clique e teclado também abrem ----------
+function painelCategorias() {
+  const caixa = $('[data-nav-cats]');
+  if (!caixa) return;
+  const botao = $('.nav-cats-botao', caixa);
+  const marcar = (aberto) => { caixa.toggleAttribute('data-aberto', aberto); botao.setAttribute('aria-expanded', String(aberto)); };
+  let espera;
+  caixa.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { clearTimeout(espera); marcar(true); } });
+  caixa.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') espera = setTimeout(() => marcar(false), 160); });
+  botao.addEventListener('click', () => marcar(!caixa.hasAttribute('data-aberto')));
+  caixa.addEventListener('focusout', (e) => { if (!caixa.contains(e.relatedTarget)) marcar(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && caixa.hasAttribute('data-aberto')) { marcar(false); botao.focus(); } });
+  document.addEventListener('click', (e) => { if (!caixa.contains(e.target)) marcar(false); });
+}
+
 // ---------- Diálogos ----------
 function abrir(dlg, peloTeclado = false) {
   if (!dlg || dlg.open) return;
@@ -293,6 +308,13 @@ async function montarNoNavegador() {
 // ---------- Faixa do patrocinador: mensagens que passam ----------
 // o tempo de cada mensagem é a própria barra de progresso (CSS); quando ela termina, passa para a próxima
 function patrocinio() {
+  // várias marcas: mostra uma por página aberta, em rodízio (a mesma marca em todas as faixas da página)
+  const grupos = $$('[data-pat-grupo]');
+  if (grupos.length) {
+    let n = 0;
+    try { n = (Number(localStorage.getItem('cn-pat')) || 0) + 1; localStorage.setItem('cn-pat', String(n)); } catch { n = Math.floor(Math.random() * 10); }
+    grupos.forEach((g) => { const filhos = [...g.children]; filhos.forEach((f, i) => { f.hidden = i !== n % filhos.length; }); });
+  }
   $$('[data-pat]').forEach((el) => {
     const barras = $$('.pat-barra', el);
     if (barras.length < 2 || el.dataset.patPronto) return;
@@ -396,6 +418,7 @@ function contaLeitor() {
 // ---------- Início ----------
 async function iniciar() {
   topo();
+  painelCategorias();
   dialogos();
   transicoes();
   await montarNoNavegador();
