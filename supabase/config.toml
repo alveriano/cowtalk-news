@@ -1,3 +1,0 @@
-# O site chama o assistente com a chave pública (publishable), que não é um JWT.
-[functions.assistente]
-verify_jwt = false
