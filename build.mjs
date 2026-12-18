@@ -127,6 +127,18 @@ await salvar('sobre/index.html', layout(ctx, { pagina: 'sobre', titulo: 'Sobre',
 await salvar('busca/index.html', layout(ctx, { pagina: 'busca', titulo: 'Busca', caminho: 'busca/', corpo: '<p class="vazio">Buscando…</p>' }));
 await salvar('404.html', layout(ctx, { pagina: '404', titulo: 'Página não encontrada', corpo: pagina404(ctx) }));
 
+// ÍNDICE DO "PERGUNTE ÀS NOTÍCIAS" (busca feita no navegador do leitor, sem custo)
+const textoPuro = (s) => String(s || '')
+  .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+  .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+  .replace(/^#+\s*/gm, '').replace(/^[-*]\s+/gm, '').replace(/^>\s?/gm, '')
+  .replace(/[*_`]+/g, '').replace(/\s*\n+\s*/g, ' ').trim();
+const nomeCat = Object.fromEntries(cats.map((c) => [c.slug, c.nome]));
+await salvar('busca.json', JSON.stringify(posts.map((p) => ({
+  s: p.slug, t: p.titulo, r: p.resumo || '', d: p.publicado_em, cn: nomeCat[p.categoria] || (p.tipo === 'episodio' ? 'Episódio' : ''),
+  f: p.fonte_nome || '', x: textoPuro(p.conteudo),
+}))));
+
 // FEED, SITEMAP, ROBOTS
 const xml = (s) => esc(s);
 await salvar('feed.xml', `<?xml version="1.0" encoding="UTF-8"?>

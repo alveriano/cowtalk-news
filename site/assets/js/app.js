@@ -3,6 +3,7 @@ import { getPosts, getPost, getConfig, getCats } from './api.js';
 import { card, esc, imgSrc, fmtDataCurta, paginaPost, paginaLista, pagina404, urlPost } from './render.js';
 import { BASE, SITE_URL, PAGE_SIZE, SUPABASE_URL } from './config.js';
 import { registrarVisita, registrarBusca } from './estatisticas.js';
+import { iniciarAssistente } from './assistente.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -406,6 +407,7 @@ async function iniciar() {
   compartilhar();
   carregarMais();
   novidades();
+  iniciarAssistente();
   revelar($$('.grade .card'));
 }
 iniciar();
