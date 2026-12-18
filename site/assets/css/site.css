@@ -937,3 +937,11 @@ select.conta-entrada { appearance: auto; }
   }
   .pat-ctrl { width: calc(32% - 44px); right: 18px; bottom: 16px; }
 }
+
+/* botão logo abaixo da mensagem, junto do texto */
+@media (min-width: 760px) {
+  .pat-corpo { grid-template-columns: 156px minmax(0, 1fr); grid-template-areas: "cab takes" "cab botao"; row-gap: 10px; align-content: center; }
+  .pat-botoes { justify-self: start; }
+  .patrocinio--rotativo .patrocinio-botao { min-height: 34px; padding: 0 14px; font-size: 13px; }
+}
+@media (min-width: 760px) { .pat-fotos { height: auto; } }
