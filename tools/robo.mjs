@@ -32,7 +32,10 @@ if (cmd === 'recentes') {
     const d = posts.filter((p) => p.categoria === c.slug);
     return { categoria: c.slug, ultimos_7_dias: d.filter((p) => new Date(p.publicado_em) > semana).length, ultima: d[0]?.publicado_em || null };
   });
-  console.log(JSON.stringify({ agora: new Date().toISOString(), categorias: cats, por_categoria, posts }, null, 1));
+  // estudos valem por 30 dias, mais do que cabe nas últimas 80: lista à parte para não repetir artigo
+  const desde = new Date(Date.now() - 60 * 86400e3).toISOString();
+  const science_60_dias = await get(`news_posts?select=titulo,fonte_url,publicado_em&categoria=eq.science&publicado_em=gte.${desde}&order=publicado_em.desc`);
+  console.log(JSON.stringify({ agora: new Date().toISOString(), categorias: cats, por_categoria, science_60_dias, posts }, null, 1));
 } else if (cmd === 'fotos') {
   const { buscar } = await import('./fotos.mjs');
   if (!args[0]) sair('uso: fotos "<termos>" [quantas]');

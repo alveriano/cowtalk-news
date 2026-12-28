@@ -149,9 +149,12 @@ export function indicadores(ctx) {
 }
 
 // "Categorias" no topo: ao passar o mouse (ou clicar), abre um painel com todas, cada uma com a manchete mais recente
+// (a Science tem aba própria no menu, por isso fica fora do painel)
+const ehScience = (c) => c.slug === 'science';
 function navLinks(ctx, atual) {
-  const naCat = ctx.cats.some((c) => c.slug === atual);
-  const itens = ctx.cats.map((c) => {
+  const cats = ctx.cats.filter((c) => !ehScience(c));
+  const naCat = cats.some((c) => c.slug === atual);
+  const itens = cats.map((c) => {
     const ult = ctx.porCat?.[c.slug]?.[0];
     return `<a class="nav-cat" href="${urlCat(ctx, c.slug)}" data-nav="${esc(c.slug)}" data-cat="${esc(c.slug)}"${c.slug === atual ? ' aria-current="page"' : ''}>
         <span class="nav-cat-nome">${esc(c.nome)}</span>
@@ -188,6 +191,7 @@ function header(ctx, atual) {
       <a href="${ctx.base}"${atual === 'inicio' ? ' aria-current="page"' : ''}>Início</a>
       <a href="${ctx.base}episodios/"${atual === 'episodios' ? ' aria-current="page"' : ''}>Episódios</a>
       ${navLinks(ctx, atual)}
+      ${ctx.cats.filter(ehScience).map((c) => `<a href="${urlCat(ctx, c.slug)}" data-cat="${esc(c.slug)}"${c.slug === atual ? ' aria-current="page"' : ''}>${esc(c.nome)}</a>`).join('')}
       <a href="${ctx.base}noticias/"${atual === 'noticias' ? ' aria-current="page"' : ''}>Notícias</a>
     </nav>
     <div class="topo-acoes">
@@ -542,14 +546,23 @@ ${faixaPatrocinio(ctx, 'lista')}
 </section>`;
 }
 
+// texto de abertura e aviso de lista vazia de categorias que pedem explicação
+const TEXTO_CAT = {
+  science: {
+    texto: 'Estudos de revistas científicas sobre a vaca leiteira, explicados para quem está na fazenda, com link para o artigo original.',
+    vazio: 'Os primeiros estudos estão a caminho.',
+  },
+};
+
 export function paginaLista(ctx, { titulo, descricao, posts, temMais, filtro, vazio }) {
   return `<header class="lista-topo"${filtro?.categoria ? ` data-cat="${esc(filtro.categoria)}"` : ''}>
   <p class="rotulo">${esc(descricao || '')}</p>
   <h1 class="lista-titulo">${esc(titulo)}</h1>
+  ${TEXTO_CAT[filtro?.categoria] ? `<p class="lista-texto">${esc(TEXTO_CAT[filtro.categoria].texto)}</p>` : ''}
 </header>
 ${faixaPatrocinio(ctx, 'lista')}
 <section class="secao">
-  ${posts.length ? `<div class="grade" data-grade data-filtro='${esc(JSON.stringify(filtro || {}))}'>${cards(ctx, posts)}</div>` : `<p class="vazio">${esc(vazio || 'Nada publicado aqui ainda.')}</p>`}
+  ${posts.length ? `<div class="grade" data-grade data-filtro='${esc(JSON.stringify(filtro || {}))}'>${cards(ctx, posts)}</div>` : `<p class="vazio">${esc(vazio || TEXTO_CAT[filtro?.categoria]?.vazio || 'Nada publicado aqui ainda.')}</p>`}
   ${temMais ? `<div class="mais"><button class="btn" type="button" data-carregar>Carregar mais</button></div>` : ''}
 </section>`;
 }

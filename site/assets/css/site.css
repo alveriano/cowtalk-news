@@ -684,6 +684,7 @@ select.conta-entrada { appearance: auto; }
 [data-cat="tecnologia"] { --cat: #4fd1c5; } /* turquesa */
 [data-cat="politica"]   { --cat: #f0a35b; } /* laranja */
 [data-cat="genetica"]   { --cat: #8fd16a; } /* verde */
+[data-cat="science"]    { --cat: #f28fc4; } /* rosa */
 
 /* menu do topo: um ponto com a cor da categoria; a página atual fica colorida */
 .topo-nav a[data-cat]::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--cat, var(--ouro)); margin: 0 7px 0.15em 0; vertical-align: middle; opacity: 0.85; }
@@ -693,6 +694,7 @@ select.conta-entrada { appearance: auto; }
 .secao--cat[data-cat] { --ouro-claro: color-mix(in oklab, var(--cat) 75%, white); }
 .secao--cat[data-cat] .link-mais { color: var(--cat); }
 .lista-topo[data-cat] .rotulo { color: var(--cat); }
+.lista-texto { margin-top: 26px; max-width: 60ch; color: var(--texto-2); }
 .lista-topo[data-cat] .lista-titulo { text-decoration: underline; text-decoration-color: var(--cat); text-decoration-thickness: 4px; text-underline-offset: 10px; }
 /* atalhos e filtros */
 .chip-cat[data-cat] { border-color: color-mix(in oklab, var(--cat) 45%, transparent); }
