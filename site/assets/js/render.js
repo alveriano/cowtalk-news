@@ -551,6 +551,7 @@ const TEXTO_CAT = {
   science: {
     texto: 'Estudos de revistas científicas sobre a vaca leiteira, explicados para quem está na fazenda, com link para o artigo original.',
     vazio: 'Os primeiros estudos estão a caminho.',
+    semAnuncio: true,
   },
 };
 
@@ -560,7 +561,7 @@ export function paginaLista(ctx, { titulo, descricao, posts, temMais, filtro, va
   <h1 class="lista-titulo">${esc(titulo)}</h1>
   ${TEXTO_CAT[filtro?.categoria] ? `<p class="lista-texto">${esc(TEXTO_CAT[filtro.categoria].texto)}</p>` : ''}
 </header>
-${faixaPatrocinio(ctx, 'lista')}
+${TEXTO_CAT[filtro?.categoria]?.semAnuncio ? '' : faixaPatrocinio(ctx, 'lista')}
 <section class="secao">
   ${posts.length ? `<div class="grade" data-grade data-filtro='${esc(JSON.stringify(filtro || {}))}'>${cards(ctx, posts)}</div>` : `<p class="vazio">${esc(vazio || TEXTO_CAT[filtro?.categoria]?.vazio || 'Nada publicado aqui ainda.')}</p>`}
   ${temMais ? `<div class="mais"><button class="btn" type="button" data-carregar>Carregar mais</button></div>` : ''}
