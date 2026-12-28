@@ -1,4 +1,5 @@
 // Monta o HTML do CowTalk News. Funções puras: rodam no navegador e no build (Node).
+import { ESTUDOS } from './science.js';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -550,10 +551,29 @@ ${faixaPatrocinio(ctx, 'lista')}
 const TEXTO_CAT = {
   science: {
     texto: 'Estudos de revistas científicas sobre a vaca leiteira, explicados para quem está na fazenda, com link para o artigo original.',
-    vazio: 'Os primeiros estudos estão a caminho.',
+    vazio: 'As notícias sobre estudos novos estão a caminho.',
     semAnuncio: true,
   },
 };
+
+// estudos que já passaram pelo CowTalk Science: número, trecho da fala e link para o minuto certo do episódio
+function estudosScience(ctx) {
+  const item = (e) => `<article class="estudo">
+      <p class="estudo-tema">${esc(e.tema)}</p>
+      <h3 class="estudo-titulo"><span class="estudo-num">${esc(e.numero)}</span> ${esc(e.rotulo)}</h3>
+      <p class="estudo-texto">${esc(e.texto)}</p>
+      ${e.fala ? `<blockquote class="estudo-fala">“${esc(e.fala)}”</blockquote>` : ''}
+      <p class="estudo-fonte">${e.doi ? `<a href="https://doi.org/${esc(e.doi)}" target="_blank" rel="noopener" data-ev="fonte">${esc(e.fonte)}</a>` : esc(e.fonte)}</p>
+      <p class="estudo-links">
+        <a href="https://www.youtube.com/watch?v=${esc(e.yt)}&amp;t=${Number(e.t)}s" target="_blank" rel="noopener" data-ev="episodio">${ICO.play}<span>Ver o trecho no ${esc(e.ep)}</span></a>
+        ${e.post ? `<a href="${ctx.base}noticia/${esc(e.post)}/">Sobre o episódio</a>` : ''}
+      </p>
+    </article>`;
+  return `<section class="secao secao--cat" data-cat="science" aria-labelledby="t-estudos">
+  <div class="secao-topo"><h2 class="secao-titulo" id="t-estudos">O que já rolou no CowTalk Science</h2></div>
+  <div class="estudos">${ESTUDOS.map(item).join('')}</div>
+</section>`;
+}
 
 export function paginaLista(ctx, { titulo, descricao, posts, temMais, filtro, vazio }) {
   return `<header class="lista-topo"${filtro?.categoria ? ` data-cat="${esc(filtro.categoria)}"` : ''}>
@@ -565,7 +585,8 @@ ${TEXTO_CAT[filtro?.categoria]?.semAnuncio ? '' : faixaPatrocinio(ctx, 'lista')}
 <section class="secao">
   ${posts.length ? `<div class="grade" data-grade data-filtro='${esc(JSON.stringify(filtro || {}))}'>${cards(ctx, posts)}</div>` : `<p class="vazio">${esc(vazio || TEXTO_CAT[filtro?.categoria]?.vazio || 'Nada publicado aqui ainda.')}</p>`}
   ${temMais ? `<div class="mais"><button class="btn" type="button" data-carregar>Carregar mais</button></div>` : ''}
-</section>`;
+</section>
+${filtro?.categoria === 'science' ? estudosScience(ctx) : ''}`;
 }
 
 export function paginaPost(ctx, p, relacionadas = []) {

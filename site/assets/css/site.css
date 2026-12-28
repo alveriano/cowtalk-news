@@ -956,3 +956,20 @@ select.conta-entrada { appearance: auto; }
   }
   .pat-ctrl { right: 10px; bottom: 8px; }
 }
+
+/* ---------- Estudos do CowTalk Science ---------- */
+.estudos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 18px; }
+.estudo { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 22px; background: var(--sup); border: 1px solid var(--linha); border-radius: var(--raio); }
+.estudo p, .estudo h3, .estudo blockquote { margin: 0; }
+.estudo-tema { font-size: 13.5px; font-weight: 600; color: var(--cat); }
+.estudo-titulo { font: 600 17px/1.35 var(--sans); }
+.estudo-num { display: block; margin-bottom: 4px; font: 600 40px/1.1 var(--serif); color: var(--texto); }
+.estudo-texto { font-size: 15px; line-height: 1.55; color: var(--texto-2); }
+.estudo-fala { font: italic 400 17px/1.45 var(--serif); color: var(--texto); }
+.estudo-fonte { margin-top: auto !important; padding-top: 4px; font-size: 13px; color: var(--texto-2); }
+.estudo-fonte a { text-decoration: underline; text-underline-offset: 3px; }
+.estudo-links { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 14.5px; }
+.estudo-links a { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; color: var(--texto-2); }
+.estudo-links a:first-child { color: var(--cat); font-weight: 600; }
+.estudo-links svg { width: 16px; height: 16px; }
+@media (hover: hover) { .estudo-links a:hover { color: var(--texto); } }
