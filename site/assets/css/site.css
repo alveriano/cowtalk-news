@@ -684,7 +684,7 @@ select.conta-entrada { appearance: auto; }
 [data-cat="tecnologia"] { --cat: #4fd1c5; } /* turquesa */
 [data-cat="politica"]   { --cat: #f0a35b; } /* laranja */
 [data-cat="genetica"]   { --cat: #8fd16a; } /* verde */
-[data-cat="science"]    { --cat: #f28fc4; } /* rosa */
+[data-cat="science"]    { --cat: #22c96b; } /* verde da ciência, mais vivo que o da genética */
 
 /* menu do topo: um ponto com a cor da categoria; a página atual fica colorida */
 .topo-nav a[data-cat]::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--cat, var(--ouro)); margin: 0 7px 0.15em 0; vertical-align: middle; opacity: 0.85; }
