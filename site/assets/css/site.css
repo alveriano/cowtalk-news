@@ -991,21 +991,53 @@ select.conta-entrada { appearance: auto; }
 .ultimo-min { margin-left: auto; font-size: 15px; color: var(--texto-2); font-variant-numeric: tabular-nums; }
 .ultimo .tocador-quadro { margin-top: 22px; }
 @media (hover: hover) { .ultimo-titulo a:hover { text-decoration: underline; text-underline-offset: 4px; } .ultimo-play:hover .tocador-bola { background: var(--ouro-claro); } }
-@media (min-width: 960px) {
-  .hero--ep { grid-template-columns: minmax(0, 1.9fr) minmax(300px, 1fr); }
-  .hero--ep .hero-lado { grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 32px; border-left: 0; padding-left: 0; }
-  .hero--ep .hero-lado .rotulo { grid-column: 1 / -1; }
-  .hero--ep .hero-item { border-top: 1px solid var(--linha); padding-top: 16px; }
+/* celular: faixa baixa, foto à esquerda */
+@media (max-width: 699px) {
+  .ultimo { grid-template-columns: 116px minmax(0, 1fr); align-items: stretch; min-height: 0; background: var(--sup); box-shadow: inset 0 0 0 1px var(--linha-forte); }
+  .ultimo::after { display: none; }
+  .ultimo-foto { position: static; z-index: 0; height: 100%; min-height: 0; contain: size; }
+  .ultimo-foto--capa { height: 172%; object-position: 84% 50%; } /* mostra só a metade de cima, sem o texto da arte */
+  .ultimo-corpo { padding: 14px 16px; }
+  .ultimo-selo { margin-bottom: 4px; font-size: 13.5px; }
+  .ultimo-titulo { font-size: 18px; line-height: 1.2; }
+  .ultimo-play { margin-top: 10px; padding-top: 0; border-top: 0; font-size: 15px; gap: 10px; }
+  .ultimo[data-aberto] { grid-template-columns: minmax(0, 1fr); }
+  .ultimo[data-aberto] .ultimo-foto { display: none; }
+  .ultimo .tocador-quadro { margin-top: 12px; }
+}
+.ultimo .tocador-bola { width: 44px; height: 44px; }
+.ultimo .tocador-bola .ico { width: 19px; height: 19px; }
+/* tablet e computador: retângulo vertical estreito, ao lado dos destaques */
+@media (min-width: 700px) {
+  .hero--ep { grid-template-columns: minmax(0, 1fr) 236px; gap: 28px; }
+  .hero--ep .hero-principal { grid-column: 1 / -1; }
+  .hero--ep .hero-lado { order: 1; border-left: 0; padding-left: 0; }
+  .hero--ep .ultimo { order: 2; align-self: start; min-height: 420px; }
+  .ultimo-corpo { padding: 16px; }
+  .ultimo-selo { margin-bottom: 6px; font-size: 13.5px; }
+  .ultimo-titulo { font-size: 20px; line-height: 1.18; }
+  .ultimo-play { margin-top: 14px; padding-top: 14px; gap: 11px; font-size: 15px; }
+  .ultimo-min { font-size: 13.5px; }
+  /* o player do Spotify precisa de 300 px de largura: aqui ele é desenhado nesse tamanho e reduzido para 220 */
+  .ultimo .tocador-quadro { width: 220px; height: 111px !important; margin: 14px -8px -8px; }
+  .ultimo .tocador-quadro iframe { width: 300px !important; height: 152px !important; transform: scale(0.7334); transform-origin: 0 0; }
+}
+@media (min-width: 1100px) {
+  .hero--ep { grid-template-columns: minmax(0, 1fr) 290px 236px; gap: 32px; }
+  .hero--ep .hero-principal { grid-column: auto; align-content: start; }
+  .hero--ep .hero-titulo { font-size: 40px; }
+  .hero--ep .hero-item { grid-template-columns: 84px 1fr; }
+  .hero--ep .hero-item h3 { font-size: 16px; }
 }
 
 /* ---------- CowTalk Science ---------- */
 /* a Science é impressa: folha clara, tinta escura e verde de tinta, como uma revista científica */
 .papel { --texto: #16211a; --texto-2: #465049; --texto-3: #7d857e; --linha: rgba(22, 33, 26, 0.16); --cat: #0a6f3e; color: var(--texto); background: #f2ecdf; border-radius: var(--raio); }
 .papel :focus-visible { outline-color: var(--cat); }
-.sci-topo { display: grid; gap: 40px; align-items: center; margin-top: 28px; padding: clamp(26px, 4.6vw, 60px); }
-.sci-titulo { margin: 0; font-size: clamp(50px, 7.6vw, 98px); line-height: 0.92; letter-spacing: -0.035em; font-weight: 600; font-variation-settings: 'opsz' 144; }
+.sci-topo { display: grid; gap: 40px; align-items: center; margin-top: 28px; padding: clamp(24px, 3vw, 38px) clamp(24px, 4.6vw, 60px); }
+.sci-titulo { margin: 0; font-size: clamp(44px, 6vw, 76px); line-height: 0.92; letter-spacing: -0.035em; font-weight: 600; font-variation-settings: 'opsz' 144; }
 .sci-titulo em { display: block; font-weight: 400; color: var(--cat); }
-.sci-texto { margin: 22px 0 0; max-width: 44ch; font-size: 17px; color: var(--texto-2); }
+.sci-texto { margin: 16px 0 0; max-width: 44ch; font-size: 17px; color: var(--texto-2); }
 .sci-atalhos { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 18px 0 0; font-weight: 600; font-size: 15px; }
 .sci-atalhos a { display: inline-flex; align-items: center; min-height: 44px; color: var(--cat); text-decoration: underline; text-underline-offset: 4px; }
 #t-novos, #t-estudos { scroll-margin-top: 90px; }
@@ -1020,10 +1052,10 @@ select.conta-entrada { appearance: auto; }
 .wood-pico { stroke: var(--texto); stroke-width: 1; stroke-dasharray: 3 4; opacity: 0.6; }
 .wood-ponto { fill: #f2ecdf; stroke: var(--texto); stroke-width: 2.5; }
 .wood .wood-rotulo { fill: var(--texto); font-weight: 650; }
-.wood figcaption { margin-top: 14px; font-size: 13.5px; line-height: 1.5; color: var(--texto-2); }
-.wood-eq { display: block; margin-bottom: 6px; font: 400 24px/1.4 var(--serif); color: var(--texto); }
+.wood figcaption { margin-top: 8px; font-size: 13.5px; line-height: 1.5; color: var(--texto-2); }
+.wood-eq { display: block; margin-bottom: 2px; font: 400 20px/1.4 var(--serif); color: var(--texto); }
 .wood-eq sup { font-size: 0.62em; line-height: 0; }
-@media (min-width: 900px) { .sci-topo { grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 56px; } }
+@media (min-width: 900px) { .sci-topo { grid-template-columns: minmax(0, 1fr) minmax(0, 400px); gap: 56px; } }
 @media (prefers-reduced-motion: no-preference) {
   .wood-curva { stroke-dasharray: 1; animation: wood-traco 1500ms var(--ease-in-out) backwards; }
   .wood-ponto, .wood-rotulo, .wood-pico { animation: wood-surge 400ms ease 1100ms backwards; }
