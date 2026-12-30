@@ -71,6 +71,17 @@ await cp(join(RAIZ, 'site'), DIST, { recursive: true });
 // ÚLTIMO EPISÓDIO (cartão vertical da página inicial): vem do player público do Spotify a cada build.
 // A foto é copiada para o site, para o navegador do leitor só falar com o Spotify depois do play.
 // Se o Spotify não responder ou mudar de formato, usa o episódio mais novo publicado no site.
+// título todo em maiúsculas vira frase normal; nomes próprios voltam com inicial maiúscula se for assim que aparecem nas matérias
+function semGritar(t) {
+  if (t !== t.toUpperCase()) return t;
+  const usos = new Map();
+  for (const p of posts) for (const [, w] of String(p.conteudo || '').matchAll(/(?<=[\p{Ll},] )(\p{L}{3,})/gu)) {
+    const k = w.toLowerCase(); const u = usos.get(k) || {}; u[w] = (u[w] || 0) + 1; usos.set(k, u);
+  }
+  const certa = (w) => { const u = usos.get(w); return u ? Object.entries(u).sort((a, b) => b[1] - a[1])[0][0] : w; };
+  const frase = t.toLowerCase().replace(/\p{L}{3,}/gu, certa);
+  return frase.charAt(0).toUpperCase() + frase.slice(1);
+}
 async function ultimoEpisodio() {
   const show = String(config.spotify || '').match(/\/show\/([A-Za-z0-9]{22})/)?.[1];
   const noSite = posts.find((p) => p.tipo === 'episodio' && p.episodio_url);
@@ -97,7 +108,7 @@ async function ultimoEpisodio() {
         await writeFile(join(DIST, imagem), Buffer.from(await f.arrayBuffer()));
       }
     }
-    return { titulo: e.title, data: e.releaseDate?.isoString, imagem, url, min, capa: true };
+    return { titulo: semGritar(e.title.trim()), data: e.releaseDate?.isoString, imagem, url, min, capa: true };
   } catch (erro) {
     console.warn(`Último episódio: usando o do site (${erro.message})`);
     return noSite ? doSite(noSite) : null;

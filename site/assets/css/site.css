@@ -976,20 +976,21 @@ select.conta-entrada { appearance: auto; }
 @media (hover: hover) { .tocador-link:hover { text-decoration: underline; text-underline-offset: 3px; } .tocador-play:hover .tocador-bola { background: var(--ouro-claro); } }
 
 /* ---------- Último episódio: cartão vertical na página inicial ---------- */
-.ultimo { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: space-between; gap: 180px; min-width: 0; min-height: 520px; padding: 18px; overflow: hidden; border-radius: var(--raio); border: 1px solid var(--linha-forte); background: var(--sup-2); }
-.ultimo::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to bottom, rgb(11 10 9 / 0.3) 0%, transparent 20%, transparent 34%, rgb(11 10 9 / 0.96) 57%, #0b0a09 70%); }
+.ultimo { position: relative; isolation: isolate; display: grid; align-items: end; min-width: 0; min-height: 540px; overflow: hidden; border-radius: var(--raio); background: #0b0a09; }
+.ultimo::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to bottom, transparent 38%, rgb(11 10 9 / 0.6) 50%, #0b0a09 64%); box-shadow: inset 0 0 0 1px var(--linha-forte); border-radius: inherit; }
+/* a foto ocupa a parte de cima; capas do Spotify têm o convidado à direita e texto na metade de baixo, que o degradê cobre */
 .ultimo-foto { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
-/* capas do Spotify: o convidado fica à direita e a arte tem texto na metade de baixo (coberto pelo degradê) */
 .ultimo-foto--capa { object-position: 88% 50%; }
-.ultimo-selo { align-self: flex-start; margin: 0; padding: 7px 13px; border-radius: 99px; background: var(--ouro); color: #1a1408; font-size: 13.5px; font-weight: 650; }
-.ultimo-corpo { display: grid; gap: 12px; min-width: 0; }
-.ultimo-titulo { font-size: clamp(22px, 2.1vw, 27px); line-height: 1.16; }
-.ultimo-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; font-size: 14px; color: rgba(243, 235, 221, 0.82); }
-.ultimo .tocador-play { flex: none; margin-top: 6px; }
-.ultimo .tocador-texto > span { color: rgba(243, 235, 221, 0.82); }
-.ultimo-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 18px; margin: 0; font-size: 14.5px; font-weight: 600; }
-.ultimo-links a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
-@media (hover: hover) { .ultimo-links a:hover, .ultimo-titulo a:hover { text-decoration: underline; text-underline-offset: 3px; } }
+.ultimo-corpo { min-width: 0; padding: 24px; }
+.ultimo-selo { margin: 0 0 10px; font-size: 15px; font-weight: 600; color: var(--ouro); }
+.ultimo-titulo { font-size: clamp(26px, 2.5vw, 32px); line-height: 1.12; letter-spacing: -0.01em; text-wrap: balance; }
+.ultimo-play { display: flex; align-items: center; gap: 14px; width: 100%; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--linha-forte); font-size: 17px; text-align: left; transition: transform 160ms var(--ease-out); }
+.ultimo-play strong { font-weight: 650; }
+.ultimo-play:active { transform: scale(0.985); }
+.ultimo-play[aria-busy="true"] .tocador-bola { opacity: 0.55; }
+.ultimo-min { margin-left: auto; font-size: 15px; color: var(--texto-2); font-variant-numeric: tabular-nums; }
+.ultimo .tocador-quadro { margin-top: 22px; }
+@media (hover: hover) { .ultimo-titulo a:hover { text-decoration: underline; text-underline-offset: 4px; } .ultimo-play:hover .tocador-bola { background: var(--ouro-claro); } }
 @media (min-width: 960px) {
   .hero--ep { grid-template-columns: minmax(0, 1.9fr) minmax(300px, 1fr); }
   .hero--ep .hero-lado { grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 32px; border-left: 0; padding-left: 0; }
@@ -998,35 +999,28 @@ select.conta-entrada { appearance: auto; }
 }
 
 /* ---------- CowTalk Science ---------- */
-/* papel milimetrado: linha fina a cada 12 px, forte a cada 60 px */
-.sci-topo {
-  --l1: color-mix(in srgb, var(--cat) 7%, transparent); --l2: color-mix(in srgb, var(--cat) 15%, transparent);
-  display: grid; gap: 36px; align-items: center; margin-top: 28px; padding: clamp(24px, 4vw, 48px);
-  border: 1px solid color-mix(in srgb, var(--cat) 30%, transparent); border-radius: var(--raio);
-  background:
-    linear-gradient(var(--l2) 1px, transparent 1px) -1px -1px / 60px 60px,
-    linear-gradient(90deg, var(--l2) 1px, transparent 1px) -1px -1px / 60px 60px,
-    linear-gradient(var(--l1) 1px, transparent 1px) -1px -1px / 12px 12px,
-    linear-gradient(90deg, var(--l1) 1px, transparent 1px) -1px -1px / 12px 12px,
-    #07130d;
-}
-.sci-titulo { margin: 0; font-size: clamp(42px, 6.4vw, 78px); line-height: 0.98; letter-spacing: -0.025em; font-variation-settings: 'opsz' 144; }
-.sci-titulo em { display: block; color: var(--cat); }
-.sci-texto { margin: 22px 0 0; max-width: 44ch; font-size: 17px; color: rgba(243, 235, 221, 0.82); }
+/* a Science é impressa: folha clara, tinta escura e verde de tinta, como uma revista científica */
+.papel { --texto: #16211a; --texto-2: #465049; --texto-3: #7d857e; --linha: rgba(22, 33, 26, 0.16); --cat: #0a6f3e; color: var(--texto); background: #f2ecdf; border-radius: var(--raio); }
+.papel :focus-visible { outline-color: var(--cat); }
+.sci-topo { display: grid; gap: 40px; align-items: center; margin-top: 28px; padding: clamp(26px, 4.6vw, 60px); }
+.sci-titulo { margin: 0; font-size: clamp(50px, 7.6vw, 98px); line-height: 0.92; letter-spacing: -0.035em; font-weight: 600; font-variation-settings: 'opsz' 144; }
+.sci-titulo em { display: block; font-weight: 400; color: var(--cat); }
+.sci-texto { margin: 22px 0 0; max-width: 44ch; font-size: 17px; color: var(--texto-2); }
 .sci-atalhos { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 18px 0 0; font-weight: 600; font-size: 15px; }
 .sci-atalhos a { display: inline-flex; align-items: center; min-height: 44px; color: var(--cat); text-decoration: underline; text-underline-offset: 4px; }
 #t-novos, #t-estudos { scroll-margin-top: 90px; }
 .wood { margin: 0; min-width: 0; }
 .wood svg { display: block; width: 100%; height: auto; overflow: visible; }
-.wood text { font: 500 12.5px var(--sans); fill: rgba(243, 235, 221, 0.72); font-variant-numeric: tabular-nums; }
+.wood text { font: 500 12.5px var(--sans); fill: var(--texto-2); font-variant-numeric: tabular-nums; }
 @media (max-width: 600px) { .wood text { font-size: 16.5px; } }
-.wood-eixo path { stroke: color-mix(in srgb, var(--cat) 26%, transparent); stroke-width: 1; fill: none; }
-.wood-eixo .wood-base { stroke: rgba(243, 235, 221, 0.55); }
+.wood-eixo path { stroke: var(--linha); stroke-width: 1; fill: none; }
+.wood-eixo .wood-base { stroke: var(--texto); }
 .wood-curva { fill: none; stroke: var(--cat); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.wood-area { fill: color-mix(in srgb, var(--cat) 12%, transparent); }
 .wood-pico { stroke: var(--texto); stroke-width: 1; stroke-dasharray: 3 4; opacity: 0.6; }
-.wood-ponto { fill: #07130d; stroke: var(--texto); stroke-width: 2.5; }
+.wood-ponto { fill: #f2ecdf; stroke: var(--texto); stroke-width: 2.5; }
 .wood .wood-rotulo { fill: var(--texto); font-weight: 650; }
-.wood figcaption { margin-top: 14px; font-size: 13.5px; line-height: 1.5; color: rgba(243, 235, 221, 0.75); }
+.wood figcaption { margin-top: 14px; font-size: 13.5px; line-height: 1.5; color: var(--texto-2); }
 .wood-eq { display: block; margin-bottom: 6px; font: 400 24px/1.4 var(--serif); color: var(--texto); }
 .wood-eq sup { font-size: 0.62em; line-height: 0; }
 @media (min-width: 900px) { .sci-topo { grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 56px; } }
@@ -1040,14 +1034,13 @@ select.conta-entrada { appearance: auto; }
 .card-revista cite { font: italic 400 15px var(--serif); color: var(--texto); }
 
 /* cada estudo é uma ficha: resultado e método de um lado, dados e texto do outro */
-.estudos { display: grid; }
+.estudos { display: grid; padding: 10px clamp(20px, 4.6vw, 60px); }
 .estudo { display: grid; gap: 22px; min-width: 0; padding: 34px 0; border-bottom: 1px solid var(--linha); }
-.estudo:first-child { padding-top: 10px; }
 .estudo:last-child { border-bottom: 0; }
 .estudo p, .estudo h3, .estudo blockquote, .estudo figure, .estudo dl, .estudo dd { margin: 0; }
 .estudo-tema { font-size: 14.5px; font-weight: 600; color: var(--cat); }
 .estudo-titulo { max-width: 24ch; font: 600 18px/1.35 var(--sans); }
-.estudo-num { display: block; margin: 6px 0; font: 600 clamp(52px, 6vw, 72px)/1 var(--serif); letter-spacing: -0.02em; color: var(--texto); white-space: nowrap; }
+.estudo-num { display: block; margin: 8px 0 10px; font: 500 clamp(56px, 6.6vw, 80px)/0.95 var(--serif); letter-spacing: -0.02em; color: var(--texto); white-space: nowrap; }
 .estudo-ficha { margin-top: 18px !important; font-size: 14px; }
 .estudo-ficha div { display: grid; grid-template-columns: 80px 1fr; gap: 12px; padding: 7px 0; border-top: 1px solid var(--linha); }
 .estudo-ficha dt { color: var(--texto-2); }
@@ -1057,10 +1050,10 @@ select.conta-entrada { appearance: auto; }
 .barra { display: grid; grid-template-columns: minmax(0, 9.5em) minmax(0, 1fr) 3.6em; gap: 12px; align-items: center; font-size: 14px; }
 .barra-nome { color: var(--texto-2); line-height: 1.25; }
 .barra-trilho { height: 16px; border-left: 1px solid var(--texto-3); background: repeating-linear-gradient(90deg, transparent 0 calc(25% - 1px), var(--linha) calc(25% - 1px) 25%); }
-.barra-trilho i { display: block; height: 100%; background: #6d6860; }
+.barra-trilho i { display: block; height: 100%; background: #b3b5a9; }
 .barra-valor { font-weight: 650; font-variant-numeric: tabular-nums; }
 .barra:nth-of-type(1) .barra-trilho i { background: var(--cat); }
-.estudo-texto { font-size: 16px; line-height: 1.6; color: rgba(243, 235, 221, 0.82); }
+.estudo-texto { font-size: 16px; line-height: 1.6; color: var(--texto-2); }
 .estudo-fala { font: italic 400 20px/1.45 var(--serif); color: var(--texto); }
 .estudo-fonte { font-size: 14px; color: var(--texto-2); overflow-wrap: anywhere; }
 .estudo-fonte a { text-decoration: underline; text-underline-offset: 3px; font-variant-numeric: tabular-nums; }

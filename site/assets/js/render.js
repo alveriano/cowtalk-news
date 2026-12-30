@@ -490,15 +490,12 @@ function cartaoUltimoEp(ctx, e) {
   const titulo = e.slug ? `<a href="${ctx.base}noticia/${esc(e.slug)}/">${esc(e.titulo)}</a>` : esc(e.titulo);
   return `<section class="ultimo" data-tocador="cartao" aria-labelledby="t-ultimo">
     ${src ? `<img class="ultimo-foto${e.capa ? ' ultimo-foto--capa' : ''}" src="${esc(src)}" alt="" decoding="async">` : ''}
-    <p class="ultimo-selo">Último episódio</p>
     <div class="ultimo-corpo">
+      <p class="ultimo-selo">Último episódio</p>
       <h2 class="ultimo-titulo" id="t-ultimo">${titulo}</h2>
-      <p class="ultimo-meta">${e.data ? `<time datetime="${esc(e.data)}">${fmtData(e.data)}</time>` : ''}${e.min ? `<span>${Number(e.min)} min</span>` : ''}</p>
-      <button class="tocador-play" type="button" data-spotify="${m[1]}:${m[2]}" data-ev="episodio">
-        <span class="tocador-bola">${ICO.play}</span>
-        <span class="tocador-texto"><strong>Ouvir agora</strong><span>Sem login no Spotify, toca uma prévia</span></span>
+      <button class="ultimo-play" type="button" data-spotify="${m[1]}:${m[2]}" data-ev="episodio">
+        <span class="tocador-bola">${ICO.play}</span><strong>Ouvir</strong>${e.min ? `<span class="ultimo-min">${Number(e.min)} min</span>` : ''}
       </button>
-      <p class="ultimo-links"><a class="tocador-link" href="${esc(e.url)}" target="_blank" rel="noopener" data-ev="episodio">${ICO.spotify}<span>Abrir no Spotify</span></a><a href="${ctx.base}episodios/">Todos os episódios</a></p>
     </div>
   </section>`;
 }
@@ -616,6 +613,7 @@ function curvaWood() {
       <path class="wood-base" d="M${L} ${T}V${B}H${R}"/>
       <text x="${L}" y="${T - 8}">litros por dia</text><text x="${(L + R) / 2}" y="${B + 39}" text-anchor="middle">dias em lactação</text></g>
       <path class="wood-pico" d="M${x(pico)} ${y(wood(pico))}V${B}"/>
+      <polygon class="wood-area" points="${L},${B} ${pts.join(' ')} ${R},${B}"/>
       <polyline class="wood-curva" pathLength="1" points="${pts.join(' ')}"/>
       <circle class="wood-ponto" cx="${x(pico)}" cy="${y(wood(pico))}" r="5"/>
       <text class="wood-rotulo" x="${x(pico) + 12}" y="${y(wood(pico)) - 12}">pico, dia ${pico}</text>
@@ -623,7 +621,7 @@ function curvaWood() {
     <figcaption><span class="wood-eq"><i>y</i>(<i>t</i>) = <i>a</i> <i>t</i><sup><i>b</i></sup> <i>e</i><sup>−<i>ct</i></sup></span> A curva de lactação pelo modelo de Wood (1967). Exemplo ilustrativo, com <i>a</i> = 17, <i>b</i> = 0,2 e <i>c</i> = 0,004.</figcaption>
   </figure>`;
 }
-const topoScience = (titulo) => `<header class="sci-topo" data-cat="science">
+const topoScience = (titulo) => `<header class="sci-topo papel" data-cat="science">
   <div class="sci-abre">
     <h1 class="sci-titulo">CowTalk <em>${esc(titulo)}</em></h1>
     <p class="sci-texto">${esc(TEXTO_CAT.science.texto)}</p>
@@ -661,7 +659,7 @@ function estudosScience(ctx) {
     </article>`;
   return `<section class="secao secao--cat" data-cat="science" aria-labelledby="t-estudos">
   <div class="secao-topo"><h2 class="secao-titulo" id="t-estudos">O que já rolou no CowTalk Science</h2></div>
-  <div class="estudos">${ESTUDOS.map(item).join('')}</div>
+  <div class="estudos papel">${ESTUDOS.map(item).join('')}</div>
 </section>`;
 }
 
