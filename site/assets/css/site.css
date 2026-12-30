@@ -1007,18 +1007,21 @@ select.conta-entrada { appearance: auto; }
   /* a coluna dos destaques vai até o fim da manchete, e o cartão ocupa o que sobra */
   .hero-principal { align-content: start; }
   .hero-lado { display: flex; flex-direction: column; }
-  .ultimo, .ultimo[data-aberto] { flex: 1; position: relative; isolation: isolate; grid-template-columns: minmax(0, 1fr) auto; align-content: end; align-items: end; gap: 0 16px; min-height: 250px; margin-top: 14px; padding: 18px; background: #0b0a09; }
-  .ultimo::after { content: ''; position: absolute; inset: 0 -1px -2px; z-index: -1; background: linear-gradient(to bottom, transparent 30%, rgb(11 10 9 / 0.72) 54%, #0b0a09 74%); }
+  .ultimo, .ultimo[data-aberto] { flex: 1; position: relative; isolation: isolate; grid-template-columns: minmax(0, 1fr); align-content: end; gap: 14px; min-height: 250px; margin-top: 14px; padding: 18px; background: #0b0a09; }
+  .ultimo::after { content: ''; position: absolute; inset: 0 -1px -2px; z-index: -1; background: linear-gradient(to bottom, transparent 30%, rgb(11 10 9 / 0.72) 50%, #0b0a09 70%); }
   .ultimo-foto { position: absolute; inset: 0; z-index: -2; height: 100%; }
-  .ultimo-foto--capa { height: 138%; object-position: 97% 0; clip-path: inset(0 0 40% 0); } /* corta o texto da arte */
+  .ultimo-foto--capa { height: 129%; object-position: 100% 0; clip-path: inset(0 0 40% 0); } /* corta o texto da arte */
   .ultimo-corpo { padding: 0; }
   .ultimo-titulo { font-size: 21px; }
-  .ultimo-play strong { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .ultimo[data-aberto] { grid-template-columns: minmax(0, 1fr); }
+  /* play grande, na largura do cartão */
+  .ultimo-play { justify-content: center; gap: 10px; width: 100%; min-height: 50px; border-radius: 99px; background: var(--ouro); color: #1a1408; font-size: 16.5px; }
+  .ultimo-play .tocador-bola { width: 26px; height: 26px; background: none; }
+  .ultimo-play .tocador-bola .ico { width: 26px; height: 26px; }
   .ultimo[data-aberto]::after { background: linear-gradient(to bottom, rgb(11 10 9 / 0.8), #0b0a09 60%); }
-  .ultimo .tocador-quadro { margin: 12px 0 0; }
+  .ultimo .tocador-quadro { margin: 0; }
 }
 @media (hover: hover) { .ultimo-titulo a:hover { text-decoration: underline; text-underline-offset: 4px; } .ultimo-play:hover .tocador-bola { background: var(--ouro-claro); } }
+@media (hover: hover) and (min-width: 1000px) { .ultimo-play:hover { background: var(--ouro-claro); } .ultimo-play:hover .tocador-bola { background: none; } }
 
 /* ---------- CowTalk Science ---------- */
 /* a Science é impressa: folha clara, tinta escura e verde de tinta, como uma revista científica */

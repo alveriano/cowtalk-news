@@ -494,7 +494,7 @@ function faixaUltimoEp(ctx, e) {
       <p class="ultimo-selo">Último episódio${e.min ? `<span>${Number(e.min)} min</span>` : ''}</p>
       <h2 class="ultimo-titulo" id="t-ultimo">${titulo}</h2>
     </div>
-    <button class="ultimo-play" type="button" data-spotify="${m[1]}:${m[2]}" data-ev="episodio"><span class="tocador-bola">${ICO.play}</span><strong>Ouvir</strong></button>
+    <button class="ultimo-play" type="button" data-spotify="${m[1]}:${m[2]}" data-ev="episodio"><span class="tocador-bola">${ICO.play}</span><strong>Ouvir episódio</strong></button>
   </section>`;
 }
 
