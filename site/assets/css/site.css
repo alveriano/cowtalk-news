@@ -1012,7 +1012,8 @@ select.conta-entrada { appearance: auto; }
   .hero--ep { grid-template-columns: minmax(0, 1fr) 236px; gap: 28px; }
   .hero--ep .hero-principal { grid-column: 1 / -1; }
   .hero--ep .hero-lado { order: 1; border-left: 0; padding-left: 0; }
-  .hero--ep .ultimo { order: 2; align-self: start; min-height: 420px; }
+  .hero-ep { order: 2; }
+  .hero--ep .ultimo { min-height: 420px; }
   .ultimo-corpo { padding: 16px; }
   .ultimo-selo { margin-bottom: 6px; font-size: 13.5px; }
   .ultimo-titulo { font-size: 20px; line-height: 1.18; }
@@ -1028,7 +1029,17 @@ select.conta-entrada { appearance: auto; }
   .hero--ep .hero-titulo { font-size: 40px; }
   .hero--ep .hero-item { grid-template-columns: 84px 1fr; }
   .hero--ep .hero-item h3 { font-size: 16px; }
+  /* número da Science: ocupa o que sobra embaixo do cartão */
+  .hero-ep { display: flex; flex-direction: column; gap: 16px; }
+  .sci-dia { display: flex; flex: 1; flex-direction: column; padding: 14px 16px 12px; transition: transform 160ms var(--ease-out); }
+  .sci-dia:active { transform: scale(0.985); }
+  .sci-dia-num { font: 500 46px/1 var(--serif); letter-spacing: -0.03em; font-variation-settings: 'opsz' 144; white-space: nowrap; }
+  .sci-dia-texto { margin: 6px 0 10px; font-size: 14.5px; line-height: 1.35; text-wrap: pretty; }
+  .sci-dia-link { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; font-size: 14px; font-weight: 600; color: var(--cat); }
+  .sci-dia-link .ico { width: 16px; height: 16px; }
 }
+@media (max-width: 1099px) { .sci-dia { display: none; } }
+@media (hover: hover) { .sci-dia:hover .sci-dia-link { text-decoration: underline; text-underline-offset: 3px; } }
 
 /* ---------- CowTalk Science ---------- */
 /* a Science é impressa: folha clara, tinta escura e verde de tinta, como uma revista científica */
@@ -1067,7 +1078,7 @@ select.conta-entrada { appearance: auto; }
 
 /* cada estudo é uma ficha: resultado e método de um lado, dados e texto do outro */
 .estudos { display: grid; padding: 10px clamp(20px, 4.6vw, 60px); }
-.estudo { display: grid; gap: 22px; min-width: 0; padding: 34px 0; border-bottom: 1px solid var(--linha); }
+.estudo { scroll-margin-top: 64px; display: grid; gap: 22px; min-width: 0; padding: 34px 0; border-bottom: 1px solid var(--linha); }
 .estudo:last-child { border-bottom: 0; }
 .estudo p, .estudo h3, .estudo blockquote, .estudo figure, .estudo dl, .estudo dd { margin: 0; }
 .estudo-tema { font-size: 14.5px; font-weight: 600; color: var(--cat); }

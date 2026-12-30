@@ -500,6 +500,18 @@ function cartaoUltimoEp(ctx, e) {
   </section>`;
 }
 
+// número da Science embaixo do cartão do episódio: um estudo por dia, na ordem da lista (o dia vira à meia-noite de Brasília)
+const idEstudo = (e) => `estudo-${slugify(e.tema)}`;
+function numeroScience(ctx) {
+  if (!ESTUDOS.length || !ctx.cats.some(ehScience)) return '';
+  const e = ESTUDOS[Math.floor((Date.now() - 3 * 3600e3) / 86400e3) % ESTUDOS.length];
+  return `<a class="sci-dia papel" href="${urlCat(ctx, 'science')}#${idEstudo(e)}">
+    <strong class="sci-dia-num">${esc(e.numero)}</strong>
+    <span class="sci-dia-texto">${esc(e.rotulo)}</span>
+    <span class="sci-dia-link">Ver na Science ${ICO.seta}</span>
+  </a>`;
+}
+
 export function paginaInicio(ctx, { ultimoEp, destaques, ultimas, episodios, temMais, porCategoria = [] }) {
   const [principal, ...lado] = destaques;
   const hoje = hojeExtenso();
@@ -513,7 +525,7 @@ export function paginaInicio(ctx, { ultimoEp, destaques, ultimas, episodios, tem
       ${principal.resumo ? `<p class="hero-resumo">${esc(principal.resumo)}</p>` : ''}
     </div>
   </a>
-  ${cartaoEp}
+  ${cartaoEp ? `<div class="hero-ep">${cartaoEp}${numeroScience(ctx)}</div>` : ''}
   ${lado.length ? `<div class="hero-lado">
     <h2 class="rotulo">Em destaque</h2>
     ${lado.map((p) => `<a class="hero-item" href="${urlPost(ctx, p)}">
@@ -640,7 +652,7 @@ function estudosScience(ctx) {
         <figcaption>${esc(g.titulo)}</figcaption>
         ${g.itens.map(([nome, v, txt]) => `<div class="barra"><span class="barra-nome">${esc(nome)}</span><span class="barra-trilho"><i style="width:${((v / g.max) * 100).toFixed(1)}%"></i></span><span class="barra-valor">${esc(txt)}</span></div>`).join('')}
       </figure>` : '');
-  const item = (e) => `<article class="estudo">
+  const item = (e) => `<article class="estudo" id="${idEstudo(e)}">
       <div class="estudo-lado">
         <p class="estudo-tema">${esc(e.tema)}</p>
         <h3 class="estudo-titulo"><span class="estudo-num">${esc(e.numero)}</span> ${esc(e.rotulo)}</h3>
