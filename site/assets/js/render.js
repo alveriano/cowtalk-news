@@ -482,7 +482,7 @@ function blocoCategoria(ctx, c, lista) {
 </section>`;
 }
 
-// faixa do último episódio, entre o destaque e a seção de episódios
+// último episódio: no computador, ocupa o espaço embaixo dos destaques; no celular, é uma faixa baixa
 function faixaUltimoEp(ctx, e) {
   const m = refSpotify(e?.url);
   if (!m) return '';
@@ -503,6 +503,7 @@ const idEstudo = (e) => `estudo-${slugify(e.tema)}`;
 export function paginaInicio(ctx, { ultimoEp, destaques, ultimas, episodios, temMais, porCategoria = [] }) {
   const [principal, ...lado] = destaques;
   const hoje = hojeExtenso();
+  const ultimo = faixaUltimoEp(ctx, ultimoEp);
   const hero = principal ? `<section class="hero" data-entrada>
   <a class="hero-principal" href="${urlPost(ctx, principal)}">
     ${media(ctx, principal, { sizes: '(min-width: 1100px) 60vw, 100vw', eager: true })}
@@ -518,6 +519,7 @@ export function paginaInicio(ctx, { ultimoEp, destaques, ultimas, episodios, tem
       ${media(ctx, p, { sizes: '160px' })}
       <div><div class="card-meta">${pill(ctx, p)}</div><h3>${esc(p.titulo)}</h3></div>
     </a>`).join('')}
+    ${ultimo}
   </div>` : ''}
 </section>` : `<section class="vazio"><h1>${esc(ctx.config.nome)}</h1><p>As primeiras notícias chegam em breve.</p></section>`;
 
@@ -538,7 +540,7 @@ export function paginaInicio(ctx, { ultimoEp, destaques, ultimas, episodios, tem
 ${indicadores(ctx)}
 ${faixaPatrocinio(ctx, 'topo')}
 ${hero}
-${faixaUltimoEp(ctx, ultimoEp)}
+${lado.length ? '' : ultimo}
 ${eps}
 <section class="secao" aria-labelledby="t-ultimas">
   <div class="secao-topo"><h2 class="secao-titulo" id="t-ultimas">Últimas notícias</h2>${temMais ? `<a class="link-mais" href="${ctx.base}noticias/">Todas as notícias ${ICO.seta}</a>` : ''}</div>

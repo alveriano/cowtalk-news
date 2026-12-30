@@ -975,8 +975,8 @@ select.conta-entrada { appearance: auto; }
 .tocador[data-aberto] .tocador-capa { padding: 4px 0 0; border: 0; background: none; }
 @media (hover: hover) { .tocador-link:hover { text-decoration: underline; text-underline-offset: 3px; } .tocador-play:hover .tocador-bola { background: var(--ouro-claro); } }
 
-/* ---------- Último episódio: faixa na página inicial, embaixo do destaque ---------- */
-.ultimo { display: grid; grid-template-columns: 112px minmax(0, 1fr) auto; align-items: center; gap: 0 16px; min-height: 124px; margin-top: 36px; padding-right: 14px; overflow: hidden; border: 1px solid var(--linha-forte); border-radius: var(--raio); background: var(--sup); }
+/* ---------- Último episódio: na página inicial, embaixo dos destaques (faixa no celular, cartão no computador) ---------- */
+.ultimo { display: grid; grid-template-columns: 112px minmax(0, 1fr) auto; align-items: center; gap: 0 16px; min-height: 124px; margin-top: 22px; padding-right: 14px; overflow: hidden; border: 1px solid var(--linha-forte); border-radius: var(--raio); background: var(--sup); }
 .ultimo-foto { align-self: stretch; contain: size; width: 100%; height: 100%; object-fit: cover; }
 /* capas do Spotify: convidado à direita e texto na metade de baixo; mostra só a metade de cima */
 .ultimo-foto--capa { height: 172%; object-position: 84% 50%; }
@@ -1002,6 +1002,21 @@ select.conta-entrada { appearance: auto; }
   .ultimo-titulo { font-size: clamp(21px, 2.1vw, 26px); }
   .ultimo[data-aberto] { grid-template-columns: 190px minmax(0, 1fr) minmax(300px, 440px); padding-right: 12px; }
   .ultimo .tocador-quadro { margin: 12px 0; }
+}
+@media (min-width: 1000px) {
+  /* a coluna dos destaques vai até o fim da manchete, e o cartão ocupa o que sobra */
+  .hero-principal { align-content: start; }
+  .hero-lado { display: flex; flex-direction: column; }
+  .ultimo, .ultimo[data-aberto] { flex: 1; position: relative; isolation: isolate; grid-template-columns: minmax(0, 1fr) auto; align-content: end; align-items: end; gap: 0 16px; min-height: 250px; margin-top: 14px; padding: 18px; background: #0b0a09; }
+  .ultimo::after { content: ''; position: absolute; inset: 0 -1px -2px; z-index: -1; background: linear-gradient(to bottom, transparent 30%, rgb(11 10 9 / 0.72) 54%, #0b0a09 74%); }
+  .ultimo-foto { position: absolute; inset: 0; z-index: -2; height: 100%; }
+  .ultimo-foto--capa { height: 138%; object-position: 97% 0; clip-path: inset(0 0 40% 0); } /* corta o texto da arte */
+  .ultimo-corpo { padding: 0; }
+  .ultimo-titulo { font-size: 21px; }
+  .ultimo-play strong { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ultimo[data-aberto] { grid-template-columns: minmax(0, 1fr); }
+  .ultimo[data-aberto]::after { background: linear-gradient(to bottom, rgb(11 10 9 / 0.8), #0b0a09 60%); }
+  .ultimo .tocador-quadro { margin: 12px 0 0; }
 }
 @media (hover: hover) { .ultimo-titulo a:hover { text-decoration: underline; text-underline-offset: 4px; } .ultimo-play:hover .tocador-bola { background: var(--ouro-claro); } }
 
