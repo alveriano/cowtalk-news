@@ -2,7 +2,7 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 import { SUPABASE_URL, SUPABASE_KEY, BASE, SITE_URL } from './config.js';
 import { esc, md, card, slugify, imgSrc, ICO, fmtData, fmtHora } from './render.js';
-import { DEFAULT_CONFIG } from './api.js';
+import { DEFAULT_CONFIG, montarConfig } from './api.js';
 import { telaEstatisticas as montarEstatisticas } from './admin-estatisticas.js';
 
 const sb = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, detectSessionInUrl: true, flowType: 'pkce' } });
@@ -122,7 +122,7 @@ async function carregarTudo() {
     sb.from('news_posts').select('id,slug,titulo,resumo,status,publicado_em,categoria,tipo,imagem_url,imagem_alt,destaque,atualizado_em').order('publicado_em', { ascending: false }).limit(1000),
   ]);
   for (const r of [cfg, cats, posts]) if (r.error) throw r.error;
-  st.config = { ...DEFAULT_CONFIG, ...(cfg.data?.dados || {}) };
+  st.config = montarConfig(cfg.data?.dados);
   st.cats = cats.data;
   st.posts = posts.data;
 }

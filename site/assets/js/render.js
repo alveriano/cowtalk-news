@@ -1,5 +1,6 @@
 // Monta o HTML do CowTalk News. Funções puras: rodam no navegador e no build (Node).
 import { ESTUDOS } from './science.js';
+import { FICHAS } from './fichas.js';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -92,6 +93,8 @@ export const ICO = {
   spotify: I('<circle cx="12" cy="12" r="9"/><path d="M7.5 10c3-1 6.5-.7 9 .8M8 13c2.4-.7 5-.5 7 .6M8.6 15.8c1.8-.5 3.7-.3 5.2.5"/>'),
   email: I('<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="m4 7 8 6 8-6"/>'),
   compartilhar: I('<path d="M12 15V4M8 8l4-4 4 4"/><path d="M6 12v6.5A1.5 1.5 0 0 0 7.5 20h9a1.5 1.5 0 0 0 1.5-1.5V12"/>'),
+  sol: I('<circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>'),
+  lua: I('<path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7z"/>'),
   sobe: I('<path d="M7 14l5-5 5 5"/>'),
   desce: I('<path d="M7 10l5 5 5-5"/>'),
   estavel: I('<path d="M6 12h12"/>'),
@@ -149,6 +152,15 @@ function tocadorSpotify(url, { titulo, texto, abrir }) {
     <a class="tocador-link" href="https://open.spotify.com/${m[1]}/${m[2]}" target="_blank" rel="noopener" data-ev="episodio">${ICO.spotify}<span>${esc(abrir)}</span></a>
   </div>
 </section>`;
+}
+
+// escolha de cor do site: quem troca e guarda é o app.js; o botão aceso segue a classe do <html>, sem piscar ao abrir a página
+const botaoTema = () => `<div class="tema" role="group" aria-label="Cor do site"><button type="button" data-tema="claro">${ICO.sol}Claro</button><button type="button" data-tema="escuro">${ICO.lua}Escuro</button></div>`;
+
+function conseleites(ctx) {
+  const c = ctx.config.conseleites;
+  if (!c?.itens?.length || new Date() > new Date(`${c.ate}T23:59:59-03:00`)) return '';
+  return `<div class="conseleites" role="group" aria-label="Valor de referência dos Conseleites"><p><strong>Conseleite</strong> <span class="cons-longo">${esc(c.periodo)}</span><span class="cons-curto" aria-hidden="true">${esc(c.curto)}</span></p>${c.itens.map((i) => `<a href="${ctx.base}noticia/${esc(i.slug)}/"><span>${esc(i.uf)}</span> <b>${esc(i.valor)}</b></a>`).join('')}</div>`;
 }
 
 export function indicadores(ctx) {
@@ -229,6 +241,7 @@ function footer(ctx) {
       <img src="${esc(imgSrc(ctx.config.logo_url, ctx.base))}" alt="${esc(ctx.config.nome)}" width="150" height="69" loading="lazy">
       <p>${esc(ctx.config.rodape)}</p>
       <div class="rodape-social">${social(ctx)}</div>
+      ${botaoTema()}
     </div>
     <nav class="rodape-nav" aria-label="Seções">
       <h2>Seções</h2>
@@ -271,6 +284,7 @@ function dialogos(ctx) {
     <a href="${ctx.base}conta/" data-conta-menu>Entrar ou criar conta</a>
     <a href="${ctx.base}admin/" rel="nofollow" data-so-admin hidden>Painel admin</a>
   </nav>
+  <div class="gaveta-tema"><span>Cor do site</span>${botaoTema()}</div>
   <div class="gaveta-social">${social(ctx)}</div>
 </dialog>
 <dialog class="busca conta-dlg" data-conta-dlg aria-labelledby="conta-titulo">
@@ -325,15 +339,16 @@ export function layout(ctx, pg) {
   const img = absUrl(pg.imagem || 'img/og-cowtalk-news.png', ctx);
   const cor = /^#[0-9a-f]{6}$/i.test(ctx.config.cor || '') ? ctx.config.cor : '#D9A85C';
   return `<!DOCTYPE html>
-<html lang="pt-BR" data-base="${ctx.base}">
+<html lang="pt-BR" class="claro" data-base="${ctx.base}">
 <head>
 <meta charset="utf-8">
+<script>try{if(localStorage.getItem("cn-tema")==="escuro")document.documentElement.classList.remove("claro")}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(titulo)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${esc(url)}">
 <meta name="theme-color" content="#0b0a09">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light dark">
 <meta property="og:site_name" content="${esc(ctx.config.nome)}">
 <meta property="og:type" content="${pg.tipoOg || 'website'}">
 <meta property="og:title" content="${esc(pg.titulo || ctx.config.nome)}">
@@ -536,8 +551,9 @@ export function paginaInicio(ctx, { ultimoEp, destaques, ultimas, episodios, tem
 </section>` : '';
 
   const newest = ultimas[0]?.publicado_em || principal?.publicado_em || '';
-  return `<div class="faixa-data"><span>${esc(hoje)}</span><span class="faixa-slogan">${esc(ctx.config.slogan)}</span></div>
+  return `<div class="faixa-data"><span>${esc(hoje).replace(/^[^,]+, | de \d{4}$/g, '<span class="data-extra">$&</span>')}</span>${botaoTema()}</div>
 ${indicadores(ctx)}
+${conseleites(ctx)}
 ${faixaPatrocinio(ctx, 'topo')}
 ${hero}
 ${lado.length ? '' : ultimo}
@@ -664,6 +680,24 @@ function estudosScience(ctx) {
 </section>`;
 }
 
+// ficha de um estudo: pergunta, resposta em uma frase, o que fazer e o cuidado; estudo sem ficha escrita usa título e resumo da matéria
+export function fichaScience(ctx, p) {
+  const f = FICHAS[p.slug] || {};
+  const linhas = [['Em uma frase', f.frase || p.resumo], ['Na fazenda', f.fazenda], ['Cuidado', f.cuidado], ['Publicado em', p.fonte_nome]].filter(([, v]) => v);
+  return `<article class="ficha papel" data-id="${p.id}" data-tema-ficha="${esc(f.tema || '')}">
+    <p class="ficha-tema">${esc(f.tema || 'Estudo novo')}<time datetime="${esc(p.publicado_em)}">${fmtDataCurta(p.publicado_em)}</time></p>
+    <h3>${esc(f.pergunta || p.titulo)}</h3>
+    <dl>${linhas.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+    ${f.aviso ? `<p class="ficha-aviso">${esc(f.aviso)}</p>` : ''}
+    <p class="ficha-links"><a href="${urlPost(ctx, p)}">Ler a explicação</a>${p.fonte_url && seguro(p.fonte_url) ? `<a href="${esc(p.fonte_url)}" target="_blank" rel="noopener" data-ev="fonte">Ver o artigo original</a>` : ''}</p>
+  </article>`;
+}
+function fichasScience(ctx, posts, filtro) {
+  const temas = ['Reprodução', 'Nutrição', 'Sanidade', 'Gestão', 'Tecnologia'].filter((t) => posts.some((p) => FICHAS[p.slug]?.tema === t));
+  return `${temas.length > 1 ? `<div class="ficha-filtro" role="group" aria-label="Filtrar estudos por tema">${['', ...temas].map((t) => `<button type="button" data-ficha-filtro="${esc(t)}" aria-pressed="${!t}">${t || 'Todos'}</button>`).join('')}</div>` : ''}
+  <div class="fichas" data-grade data-filtro='${esc(JSON.stringify(filtro || {}))}'>${posts.map((p) => fichaScience(ctx, p)).join('')}</div>`;
+}
+
 export function paginaLista(ctx, { titulo, descricao, posts, temMais, filtro, vazio }) {
   const sci = filtro?.categoria === 'science';
   return `${sci ? topoScience(titulo) : `<header class="lista-topo"${filtro?.categoria ? ` data-cat="${esc(filtro.categoria)}"` : ''}>
@@ -674,7 +708,7 @@ export function paginaLista(ctx, { titulo, descricao, posts, temMais, filtro, va
 ${TEXTO_CAT[filtro?.categoria]?.semAnuncio ? '' : faixaPatrocinio(ctx, 'lista')}
 <section class="secao${sci ? ' secao--cat" data-cat="science" aria-labelledby="t-novos' : ''}">
   ${sci ? '<div class="secao-topo"><h2 class="secao-titulo" id="t-novos">Estudos novos</h2></div>' : ''}
-  ${posts.length ? `<div class="grade" data-grade data-filtro='${esc(JSON.stringify(filtro || {}))}'>${cards(ctx, posts, { revista: sci })}</div>` : `<p class="vazio">${esc(vazio || TEXTO_CAT[filtro?.categoria]?.vazio || 'Nada publicado aqui ainda.')}</p>`}
+  ${sci && posts.length ? fichasScience(ctx, posts, filtro) : posts.length ? `<div class="grade" data-grade data-filtro='${esc(JSON.stringify(filtro || {}))}'>${cards(ctx, posts)}</div>` : `<p class="vazio">${esc(vazio || TEXTO_CAT[filtro?.categoria]?.vazio || 'Nada publicado aqui ainda.')}</p>`}
   ${temMais ? `<div class="mais"><button class="btn" type="button" data-carregar>Carregar mais</button></div>` : ''}
 </section>
 ${sci ? estudosScience(ctx) : ''}`;
@@ -701,6 +735,10 @@ export function paginaPost(ctx, p, relacionadas = []) {
       <span aria-hidden="true">·</span>
       <span>${minutosLeitura(p.conteudo)} min de leitura</span>
     </p>
+    <div class="artigo-barra">
+      ${p.tipo === 'episodio' ? '' : `<button class="btn btn--sutil" type="button" data-ouvir hidden>${ICO.play}${ICO.pausa}<span>Ouvir a notícia</span></button>`}
+      ${botaoTema()}
+    </div>
   </header>
   ${src ? `<figure class="artigo-figura">
     <div class="media" style="view-transition-name: vt-hero"><img src="${esc(src)}" alt="${esc(p.imagem_alt || p.titulo)}" fetchpriority="high" decoding="async"></div>
@@ -752,6 +790,7 @@ O ${ctx.config.nome} é o portal de notícias do CowTalk Podcast. Esta página e
 - **Se você quiser informar:** WhatsApp, estado, cidade e o que você faz (produtor, técnico, estudante…).
 - **O que você salva:** as notícias e episódios que você marca como salvos.
 - **Visitas ao site:** contamos visitas, leituras e cliques de forma anônima, sem identificar você e sem cookies de anúncio.
+- **Cor do site:** se você escolher claro ou escuro, a escolha fica guardada só no seu aparelho.
 - **Player do Spotify:** só carrega quando você aperta o play de um episódio. A partir daí, o Spotify recebe dados do seu acesso e pode usar cookies, conforme a [política de privacidade do Spotify](https://www.spotify.com/br-pt/legal/privacy-policy/).
 
 ## Para que usamos

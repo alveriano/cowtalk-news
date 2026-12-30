@@ -1,6 +1,6 @@
 // CowTalk News — interações do site público
 import { getPosts, getPost, getConfig, getCats } from './api.js';
-import { card, esc, imgSrc, fmtDataCurta, paginaPost, paginaLista, pagina404, urlPost } from './render.js';
+import { card, fichaScience, esc, imgSrc, fmtDataCurta, paginaPost, paginaLista, pagina404, urlPost } from './render.js';
 import { BASE, SITE_URL, PAGE_SIZE, SUPABASE_URL } from './config.js';
 import { registrarVisita, registrarBusca } from './estatisticas.js';
 import { iniciarAssistente } from './assistente.js';
@@ -60,6 +60,74 @@ function painelCategorias() {
   caixa.addEventListener('focusout', (e) => { if (!caixa.contains(e.relatedTarget)) marcar(false); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && caixa.hasAttribute('data-aberto')) { marcar(false); botao.focus(); } });
   document.addEventListener('click', (e) => { if (!caixa.contains(e.target)) marcar(false); });
+}
+
+// ---------- Cor do site: claro (padrão) ou escuro, guardada no aparelho ----------
+const lerTema = () => { try { return localStorage.getItem('cn-tema') === 'escuro' ? 'escuro' : 'claro'; } catch { return document.documentElement.classList.contains('claro') ? 'claro' : 'escuro'; } };
+function aplicarTema(t) {
+  document.documentElement.classList.toggle('claro', t === 'claro');
+  $$('[data-tema]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tema === t)));
+}
+function tema() {
+  aplicarTema(lerTema());
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-tema]');
+    if (!b) return;
+    try { localStorage.setItem('cn-tema', b.dataset.tema); } catch { /* vale só nesta página */ }
+    aplicarTema(b.dataset.tema);
+  });
+  // outra aba trocou, ou a página voltou do histórico
+  addEventListener('storage', (e) => { if (e.key === 'cn-tema') aplicarTema(lerTema()); });
+  addEventListener('pageshow', (e) => { if (e.persisted) aplicarTema(lerTema()); });
+}
+
+// ---------- Ouvir a notícia (voz do próprio aparelho, sem custo e sem enviar nada) ----------
+function ouvirNoticia() {
+  const btn = $('[data-ouvir]');
+  const fala = window.speechSynthesis;
+  if (!btn || !fala || !window.SpeechSynthesisUtterance) return;
+  const vozPt = () => { const v = fala.getVoices().filter((x) => /^pt/i.test(x.lang)); return v.find((x) => /br/i.test(x.lang)) || v[0]; };
+  const mostrar = () => { if (vozPt()) btn.hidden = false; };
+  mostrar();
+  fala.addEventListener?.('voiceschanged', mostrar);
+  const rotulo = $('span', btn);
+  let rodada = 0;
+  const parar = () => { rodada++; fala.cancel(); btn.removeAttribute('data-tocando'); rotulo.textContent = 'Ouvir a notícia'; };
+  btn.addEventListener('click', () => {
+    if (btn.hasAttribute('data-tocando')) { parar(); return; }
+    const blocos = [$('.artigo-titulo'), $('.artigo-linha-fina'), ...$$('.prosa :is(h2, h3, p, li)')].filter(Boolean).map((e) => e.textContent.trim());
+    // frases curtas: alguns navegadores param no meio de um texto longo
+    const frases = blocos.flatMap((b) => b.match(/.+?(?:[.!?:;](?=\s)|$)/g) || []).map((f) => f.trim()).filter(Boolean);
+    fala.cancel();
+    const minha = ++rodada;
+    btn.setAttribute('data-tocando', '');
+    rotulo.textContent = 'Parar';
+    const falar = (i) => {
+      if (minha !== rodada) return;
+      if (i >= frases.length) { parar(); return; }
+      const u = new SpeechSynthesisUtterance(frases[i]);
+      u.lang = 'pt-BR'; u.voice = vozPt() || null;
+      u.onend = () => falar(i + 1);
+      u.onerror = () => { if (minha === rodada) parar(); };
+      fala.speak(u);
+    };
+    falar(0);
+  });
+  addEventListener('pagehide', parar);
+}
+
+// ---------- Filtro das fichas da Science ----------
+function aplicarFiltroFichas() {
+  const t = $('[data-ficha-filtro][aria-pressed="true"]')?.dataset.fichaFiltro || '';
+  $$('.ficha').forEach((f) => { f.hidden = Boolean(t) && f.dataset.temaFicha !== t; });
+}
+function filtroFichas() {
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-ficha-filtro]');
+    if (!b) return;
+    $$('[data-ficha-filtro]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    aplicarFiltroFichas();
+  });
 }
 
 // ---------- Diálogos ----------
@@ -157,13 +225,14 @@ function carregarMais() {
       try {
         const filtro = grade.dataset.filtro ? JSON.parse(grade.dataset.filtro) : {};
         const excluir = (grade.dataset.excluir || '').split(',').filter(Boolean);
-        const offset = $$('.card', grade).length;
+        const offset = $$('.card, .ficha', grade).length;
         const [c, lista] = await Promise.all([ctx(), getPosts({ ...filtro, excluir, offset, limit: PAGE_SIZE })]);
         const tmp = document.createElement('div');
-        tmp.innerHTML = lista.map((p) => card(c, p, { revista: filtro.categoria === 'science' })).join('');
+        tmp.innerHTML = lista.map((p) => (filtro.categoria === 'science' ? fichaScience(c, p) : card(c, p))).join('');
         const novos = [...tmp.children];
         grade.append(...novos);
         revelar(novos, { jaNaTela: true });
+        aplicarFiltroFichas();
         if (lista.length < PAGE_SIZE) btn.closest('.mais').remove();
       } catch {
         toast('Não deu para carregar agora. Tente de novo.');
@@ -467,11 +536,15 @@ function tocadorSpotify() {
 
 // ---------- Início ----------
 async function iniciar() {
+  tema();
   topo();
   painelCategorias();
   dialogos();
   transicoes();
   await montarNoNavegador();
+  aplicarTema(lerTema()); // botões das páginas montadas aqui
+  ouvirNoticia();
+  filtroFichas();
   registrarVisita();
   trilho();
   patrocinio();
