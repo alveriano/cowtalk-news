@@ -160,7 +160,7 @@ function carregarMais() {
         const offset = $$('.card', grade).length;
         const [c, lista] = await Promise.all([ctx(), getPosts({ ...filtro, excluir, offset, limit: PAGE_SIZE })]);
         const tmp = document.createElement('div');
-        tmp.innerHTML = lista.map((p) => card(c, p)).join('');
+        tmp.innerHTML = lista.map((p) => card(c, p, { revista: filtro.categoria === 'science' })).join('');
         const novos = [...tmp.children];
         grade.append(...novos);
         revelar(novos, { jaNaTela: true });
@@ -423,6 +423,44 @@ function contaLeitor() {
   });
 }
 
+// ---------- Player do Spotify: carrega só no clique e já começa a tocar ----------
+let apiSpotify = null;
+const carregarSpotify = () => (apiSpotify ||= new Promise((ok, erro) => {
+  window.onSpotifyIframeApiReady = ok;
+  const s = document.createElement('script');
+  s.src = 'https://open.spotify.com/embed/iframe-api/v1';
+  s.async = true;
+  s.onerror = erro;
+  document.head.append(s);
+  setTimeout(erro, 6000);
+}));
+function tocadorSpotify() {
+  document.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-spotify]');
+    if (!b || b.disabled) return;
+    const [tipo, id] = b.dataset.spotify.split(':');
+    const caixa = b.closest('[data-tocador]');
+    const altura = 152;
+    b.disabled = true;
+    b.setAttribute('aria-busy', 'true');
+    const quadro = document.createElement('div');
+    quadro.className = 'tocador-quadro';
+    quadro.style.height = `${altura}px`;
+    const alvo = document.createElement('div');
+    quadro.append(alvo);
+    const trocar = () => { $('.tocador-play', caixa)?.remove(); caixa.prepend(quadro); caixa.setAttribute('data-aberto', ''); };
+    try {
+      const api = await carregarSpotify();
+      trocar();
+      api.createController(alvo, { uri: `spotify:${tipo}:${id}`, width: '100%', height: altura }, (c) => c.addListener('ready', () => c.play()));
+    } catch {
+      // sem a API (bloqueador, rede ruim): player simples, o leitor aperta o play nele
+      trocar();
+      quadro.innerHTML = `<iframe src="https://open.spotify.com/embed/${tipo}/${id}" title="Player do Spotify" width="100%" height="${altura}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>`;
+    }
+  });
+}
+
 // ---------- Início ----------
 async function iniciar() {
   topo();
@@ -435,6 +473,7 @@ async function iniciar() {
   patrocinio();
   contaLeitor();
   filtrosEpisodios();
+  tocadorSpotify();
   compartilhar();
   carregarMais();
   novidades();

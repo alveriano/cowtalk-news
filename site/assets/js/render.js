@@ -118,7 +118,7 @@ function media(ctx, p, { sizes = '(min-width: 1100px) 33vw, 100vw', eager = fals
   return `<div class="media"><img src="${esc(src)}" alt="${esc(p.imagem_alt || p.titulo)}" sizes="${sizes}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></div>`;
 }
 
-export function card(ctx, p, { classe = '' } = {}) {
+export function card(ctx, p, { classe = '', revista = false } = {}) {
   return `<article class="card ${classe}" data-id="${p.id}" data-publicado="${esc(p.publicado_em)}"${p.tipo === 'episodio' ? ` data-quadro="${esc(p.quadro || '')}" data-assunto="${esc(p.categoria || '')}"` : ''}>
   <a class="card-link" href="${urlPost(ctx, p)}" aria-label="${esc(p.titulo)}"></a>
   ${media(ctx, p)}
@@ -127,11 +127,29 @@ export function card(ctx, p, { classe = '' } = {}) {
     <div class="card-meta">${pill(ctx, p)}<time datetime="${esc(p.publicado_em)}">${fmtDataCurta(p.publicado_em)}</time></div>
     <h3 class="card-titulo">${esc(p.titulo)}</h3>
     ${p.resumo ? `<p class="card-resumo">${esc(p.resumo)}</p>` : ''}
+    ${revista && p.fonte_nome ? `<p class="card-revista">Publicado em <cite>${esc(p.fonte_nome)}</cite></p>` : ''}
   </div>
 </article>`;
 }
 
 export const cards = (ctx, lista, opts) => lista.map((p) => card(ctx, p, opts)).join('\n');
+
+// ---------- Spotify ----------
+// o player só carrega quando o leitor aperta o play (página leve e nenhum cookie do Spotify antes disso); quem liga é o app.js
+const refSpotify = (url) => String(url || '').match(/^https:\/\/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(episode|show)\/([A-Za-z0-9]{22})(?:[/?#]|$)/);
+function tocadorSpotify(url, { titulo, texto, abrir }) {
+  const m = refSpotify(url);
+  if (!m) return '';
+  return `<section class="tocador" data-tocador aria-label="${esc(titulo)}">
+  <div class="tocador-capa">
+    <button class="tocador-play" type="button" data-spotify="${m[1]}:${m[2]}" data-ev="episodio">
+      <span class="tocador-bola">${ICO.play}</span>
+      <span class="tocador-texto"><strong>${esc(titulo)}</strong><span>${esc(texto)}</span></span>
+    </button>
+    <a class="tocador-link" href="https://open.spotify.com/${m[1]}/${m[2]}" target="_blank" rel="noopener" data-ev="episodio">${ICO.spotify}<span>${esc(abrir)}</span></a>
+  </div>
+</section>`;
+}
 
 export function indicadores(ctx) {
   const lista = (ctx.config.indicadores || []).filter((i) => i && i.rotulo && i.valor);
@@ -532,6 +550,7 @@ export function paginaEpisodios(ctx, { titulo, descricao, posts }) {
   <p class="rotulo">${esc(descricao || '')}</p>
   <h1 class="lista-titulo">${esc(titulo)}</h1>
 </header>
+${tocadorSpotify(ctx.config.spotify, { titulo: 'Ouça o episódio mais recente', texto: 'Completo para quem está logado no Spotify; sem login, toca uma prévia', abrir: 'Seguir no Spotify' })}
 ${faixaPatrocinio(ctx, 'lista')}
 <section class="secao" data-episodios>
   <div class="filtros">
@@ -556,18 +575,66 @@ const TEXTO_CAT = {
   },
 };
 
-// estudos que já passaram pelo CowTalk Science: número, trecho da fala e link para o minuto certo do episódio
+// abertura da Science: a curva de lactação pelo modelo de Wood (Nature, 1967), y(t) = a·t^b·e^(−ct), em papel milimetrado
+function curvaWood() {
+  const a = 17, b = 0.2, c = 0.004; // valores de exemplo: pico no dia b/c = 50, perto de 30 L
+  const L = 40, R = 412, T = 20, B = 236, DIAS = 305, MAX = 40;
+  const x = (d) => +(L + (d / DIAS) * (R - L)).toFixed(1);
+  const y = (l) => +(B - (l / MAX) * (B - T)).toFixed(1);
+  const wood = (d) => a * d ** b * Math.exp(-c * d);
+  const pts = [];
+  for (let d = 1; d <= DIAS; d += d < 20 ? 1 : 6) pts.push(`${x(d)},${y(wood(d))}`);
+  pts.push(`${x(DIAS)},${y(wood(DIAS))}`);
+  const pico = b / c;
+  return `<figure class="wood">
+    <svg viewBox="0 0 430 280" role="img" aria-label="Curva de lactação: a produção sobe até o pico, perto do dia 50, e depois cai aos poucos até o dia 305">
+      <g class="wood-eixo">${[10, 20, 30, 40].map((l) => `<path d="M${L} ${y(l)}H${R}"/><text x="${L - 8}" y="${y(l) + 4}" text-anchor="end">${l}</text>`).join('')}
+      ${[0, 100, 200, 305].map((d) => `<path d="M${x(d)} ${B}v5"/><text x="${x(d)}" y="${B + 20}" text-anchor="${d === 305 ? 'end' : 'middle'}">${d}</text>`).join('')}
+      <path class="wood-base" d="M${L} ${T}V${B}H${R}"/>
+      <text x="${L}" y="${T - 8}">litros por dia</text><text x="${(L + R) / 2}" y="${B + 39}" text-anchor="middle">dias em lactação</text></g>
+      <path class="wood-pico" d="M${x(pico)} ${y(wood(pico))}V${B}"/>
+      <polyline class="wood-curva" pathLength="1" points="${pts.join(' ')}"/>
+      <circle class="wood-ponto" cx="${x(pico)}" cy="${y(wood(pico))}" r="5"/>
+      <text class="wood-rotulo" x="${x(pico) + 12}" y="${y(wood(pico)) - 12}">pico, dia ${pico}</text>
+    </svg>
+    <figcaption><span class="wood-eq"><i>y</i>(<i>t</i>) = <i>a</i> <i>t</i><sup><i>b</i></sup> <i>e</i><sup>−<i>ct</i></sup></span> A curva de lactação pelo modelo de Wood (1967). Exemplo ilustrativo, com <i>a</i> = 17, <i>b</i> = 0,2 e <i>c</i> = 0,004.</figcaption>
+  </figure>`;
+}
+const topoScience = (titulo) => `<header class="sci-topo" data-cat="science">
+  <div class="sci-abre">
+    <h1 class="sci-titulo">CowTalk <em>${esc(titulo)}</em></h1>
+    <p class="sci-texto">${esc(TEXTO_CAT.science.texto)}</p>
+    <p class="sci-atalhos"><a href="#t-novos">Estudos novos</a><a href="#t-estudos">Estudos do podcast</a></p>
+  </div>
+  ${curvaWood()}
+</header>`;
+
+// estudos que já passaram pelo CowTalk Science: número, ficha, gráfico, trecho da fala e link para o minuto certo do episódio
 function estudosScience(ctx) {
+  const ficha = (e) => {
+    const l = [['Tipo', e.tipo], ['Amostra', e.amostra], ['Local', e.local]].filter(([, v]) => v);
+    return l.length ? `<dl class="estudo-ficha">${l.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : '';
+  };
+  const grafico = (g) => (g ? `<figure class="estudo-graf">
+        <figcaption>${esc(g.titulo)}</figcaption>
+        ${g.itens.map(([nome, v, txt]) => `<div class="barra"><span class="barra-nome">${esc(nome)}</span><span class="barra-trilho"><i style="width:${((v / g.max) * 100).toFixed(1)}%"></i></span><span class="barra-valor">${esc(txt)}</span></div>`).join('')}
+      </figure>` : '');
   const item = (e) => `<article class="estudo">
-      <p class="estudo-tema">${esc(e.tema)}</p>
-      <h3 class="estudo-titulo"><span class="estudo-num">${esc(e.numero)}</span> ${esc(e.rotulo)}</h3>
-      <p class="estudo-texto">${esc(e.texto)}</p>
-      ${e.fala ? `<blockquote class="estudo-fala">“${esc(e.fala)}”</blockquote>` : ''}
-      <p class="estudo-fonte">${e.doi ? `<a href="https://doi.org/${esc(e.doi)}" target="_blank" rel="noopener" data-ev="fonte">${esc(e.fonte)}</a>` : esc(e.fonte)}</p>
-      <p class="estudo-links">
-        <a href="https://www.youtube.com/watch?v=${esc(e.yt)}&amp;t=${Number(e.t)}s" target="_blank" rel="noopener" data-ev="episodio">${ICO.play}<span>Ver o trecho no ${esc(e.ep)}</span></a>
-        ${e.post ? `<a href="${ctx.base}noticia/${esc(e.post)}/">Sobre o episódio</a>` : ''}
-      </p>
+      <div class="estudo-lado">
+        <p class="estudo-tema">${esc(e.tema)}</p>
+        <h3 class="estudo-titulo"><span class="estudo-num">${esc(e.numero)}</span> ${esc(e.rotulo)}</h3>
+        ${ficha(e)}
+      </div>
+      <div class="estudo-corpo">
+        ${grafico(e.grafico)}
+        <p class="estudo-texto">${esc(e.texto)}</p>
+        ${e.fala ? `<blockquote class="estudo-fala">“${esc(e.fala)}”</blockquote>` : ''}
+        <p class="estudo-fonte">${esc(e.fonte)}${e.doi ? `<br><a href="https://doi.org/${esc(e.doi)}" target="_blank" rel="noopener" data-ev="fonte">doi.org/${esc(e.doi)}</a>` : ''}</p>
+        <p class="estudo-links">
+          <a href="https://www.youtube.com/watch?v=${esc(e.yt)}&amp;t=${Number(e.t)}s" target="_blank" rel="noopener" data-ev="episodio">${ICO.play}<span>Ver o trecho no ${esc(e.ep)}</span></a>
+          ${e.post ? `<a href="${ctx.base}noticia/${esc(e.post)}/">Ouvir o episódio</a>` : ''}
+        </p>
+      </div>
     </article>`;
   return `<section class="secao secao--cat" data-cat="science" aria-labelledby="t-estudos">
   <div class="secao-topo"><h2 class="secao-titulo" id="t-estudos">O que já rolou no CowTalk Science</h2></div>
@@ -576,24 +643,27 @@ function estudosScience(ctx) {
 }
 
 export function paginaLista(ctx, { titulo, descricao, posts, temMais, filtro, vazio }) {
-  return `<header class="lista-topo"${filtro?.categoria ? ` data-cat="${esc(filtro.categoria)}"` : ''}>
+  const sci = filtro?.categoria === 'science';
+  return `${sci ? topoScience(titulo) : `<header class="lista-topo"${filtro?.categoria ? ` data-cat="${esc(filtro.categoria)}"` : ''}>
   <p class="rotulo">${esc(descricao || '')}</p>
   <h1 class="lista-titulo">${esc(titulo)}</h1>
   ${TEXTO_CAT[filtro?.categoria] ? `<p class="lista-texto">${esc(TEXTO_CAT[filtro.categoria].texto)}</p>` : ''}
-</header>
+</header>`}
 ${TEXTO_CAT[filtro?.categoria]?.semAnuncio ? '' : faixaPatrocinio(ctx, 'lista')}
-<section class="secao">
-  ${posts.length ? `<div class="grade" data-grade data-filtro='${esc(JSON.stringify(filtro || {}))}'>${cards(ctx, posts)}</div>` : `<p class="vazio">${esc(vazio || TEXTO_CAT[filtro?.categoria]?.vazio || 'Nada publicado aqui ainda.')}</p>`}
+<section class="secao${sci ? ' secao--cat" data-cat="science" aria-labelledby="t-novos' : ''}">
+  ${sci ? '<div class="secao-topo"><h2 class="secao-titulo" id="t-novos">Estudos novos</h2></div>' : ''}
+  ${posts.length ? `<div class="grade" data-grade data-filtro='${esc(JSON.stringify(filtro || {}))}'>${cards(ctx, posts, { revista: sci })}</div>` : `<p class="vazio">${esc(vazio || TEXTO_CAT[filtro?.categoria]?.vazio || 'Nada publicado aqui ainda.')}</p>`}
   ${temMais ? `<div class="mais"><button class="btn" type="button" data-carregar>Carregar mais</button></div>` : ''}
 </section>
-${filtro?.categoria === 'science' ? estudosScience(ctx) : ''}`;
+${sci ? estudosScience(ctx) : ''}`;
 }
 
 export function paginaPost(ctx, p, relacionadas = []) {
   const src = imgSrc(p.imagem_url, ctx.base);
   const fonte = p.fonte_url && seguro(p.fonte_url)
     ? `<a href="${esc(p.fonte_url)}" target="_blank" rel="noopener" data-ev="fonte">${esc(p.fonte_nome || p.fonte_url)}</a>` : esc(p.fonte_nome);
-  const ep = p.episodio_url && seguro(p.episodio_url)
+  const tocador = tocadorSpotify(p.episodio_url, { titulo: 'Ouça o episódio aqui', texto: 'Completo para quem está logado no Spotify; sem login, toca uma prévia', abrir: 'Abrir no Spotify' });
+  const ep = !tocador && p.episodio_url && seguro(p.episodio_url)
     ? `<a class="btn btn--ouro" href="${esc(p.episodio_url)}" target="_blank" rel="noopener" data-ev="episodio">${ICO.play}<span>Ouvir o episódio completo</span></a>` : '';
   const url = ctx.siteUrl + `noticia/${p.slug}/`;
   return `<article class="artigo" data-post="${p.id}">
@@ -615,6 +685,7 @@ export function paginaPost(ctx, p, relacionadas = []) {
     ${p.imagem_credito ? `<figcaption>${esc(p.imagem_credito)}</figcaption>` : ''}
   </figure>` : ''}
   <div class="artigo-corpo">
+    ${tocador}
     <div class="prosa">${md(p.conteudo)}</div>
     ${fonte ? `<p class="artigo-fonte"><span>Fonte</span> ${fonte}</p>` : ''}
     <div class="artigo-acoes">
@@ -659,6 +730,7 @@ O ${ctx.config.nome} é o portal de notícias do CowTalk Podcast. Esta página e
 - **Se você quiser informar:** WhatsApp, estado, cidade e o que você faz (produtor, técnico, estudante…).
 - **O que você salva:** as notícias e episódios que você marca como salvos.
 - **Visitas ao site:** contamos visitas, leituras e cliques de forma anônima, sem identificar você e sem cookies de anúncio.
+- **Player do Spotify:** só carrega quando você aperta o play de um episódio. A partir daí, o Spotify recebe dados do seu acesso e pode usar cookies, conforme a [política de privacidade do Spotify](https://www.spotify.com/br-pt/legal/privacy-policy/).
 
 ## Para que usamos
 - Manter sua conta e seus salvos.
@@ -676,7 +748,7 @@ Pela LGPD você pode ver, corrigir e apagar seus dados quando quiser:
 
 Dúvidas: fale com a gente ${contato}.
 
-*Atualizada em 13 de dezembro de 2026.*`;
+*Atualizada em 30 de dezembro de 2026.*`;
   return `<header class="lista-topo"><p class="rotulo">${esc(ctx.config.nome)}</p><h1 class="lista-titulo">Política de privacidade</h1></header>
 <section class="secao"><div class="prosa prosa--sobre">${md(texto)}</div></section>`;
 }

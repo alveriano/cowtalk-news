@@ -957,19 +957,94 @@ select.conta-entrada { appearance: auto; }
   .pat-ctrl { right: 10px; bottom: 8px; }
 }
 
-/* ---------- Estudos do CowTalk Science ---------- */
-.estudos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 18px; }
-.estudo { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 22px; background: var(--sup); border: 1px solid var(--linha); border-radius: var(--raio); }
-.estudo p, .estudo h3, .estudo blockquote { margin: 0; }
-.estudo-tema { font-size: 13.5px; font-weight: 600; color: var(--cat); }
-.estudo-titulo { font: 600 17px/1.35 var(--sans); }
-.estudo-num { display: block; margin-bottom: 4px; font: 600 40px/1.1 var(--serif); color: var(--texto); }
-.estudo-texto { font-size: 15px; line-height: 1.55; color: var(--texto-2); }
-.estudo-fala { font: italic 400 17px/1.45 var(--serif); color: var(--texto); }
-.estudo-fonte { margin-top: auto !important; padding-top: 4px; font-size: 13px; color: var(--texto-2); }
-.estudo-fonte a { text-decoration: underline; text-underline-offset: 3px; }
-.estudo-links { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 14.5px; }
-.estudo-links a { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; color: var(--texto-2); }
+/* ---------- Player do Spotify ---------- */
+.tocador { margin: 0 0 32px; }
+.lista-topo + .tocador { margin: 28px 0; }
+.tocador-capa { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; padding: 14px 18px 14px 14px; border: 1px solid var(--linha-forte); border-radius: var(--raio); background: var(--sup); }
+.tocador-play { display: flex; align-items: center; gap: 16px; flex: 1 1 260px; min-width: 0; text-align: left; border-radius: 40px; transition: transform 160ms var(--ease-out); }
+.tocador-play:active { transform: scale(0.985); }
+.tocador-bola { flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--ouro); color: #1a1408; }
+.tocador-bola .ico { width: 24px; height: 24px; margin-left: 2px; }
+.tocador-play[aria-busy="true"] .tocador-bola { opacity: 0.55; }
+.tocador-texto { display: grid; gap: 2px; font-size: 14.5px; line-height: 1.4; color: var(--texto-2); }
+.tocador-texto strong { font-size: 17px; font-weight: 650; color: var(--texto); }
+.tocador-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14.5px; font-weight: 600; color: #1ed760; }
+.tocador-link .ico { width: 22px; height: 22px; }
+.tocador-quadro { border-radius: 12px; overflow: hidden; background: var(--sup-2); }
+.tocador-quadro iframe { display: block; width: 100%; border: 0; }
+.tocador[data-aberto] .tocador-capa { padding: 4px 0 0; border: 0; background: none; }
+@media (hover: hover) { .tocador-link:hover { text-decoration: underline; text-underline-offset: 3px; } .tocador-play:hover .tocador-bola { background: var(--ouro-claro); } }
+
+/* ---------- CowTalk Science ---------- */
+/* papel milimetrado: linha fina a cada 12 px, forte a cada 60 px */
+.sci-topo {
+  --l1: color-mix(in srgb, var(--cat) 7%, transparent); --l2: color-mix(in srgb, var(--cat) 15%, transparent);
+  display: grid; gap: 36px; align-items: center; margin-top: 28px; padding: clamp(24px, 4vw, 48px);
+  border: 1px solid color-mix(in srgb, var(--cat) 30%, transparent); border-radius: var(--raio);
+  background:
+    linear-gradient(var(--l2) 1px, transparent 1px) -1px -1px / 60px 60px,
+    linear-gradient(90deg, var(--l2) 1px, transparent 1px) -1px -1px / 60px 60px,
+    linear-gradient(var(--l1) 1px, transparent 1px) -1px -1px / 12px 12px,
+    linear-gradient(90deg, var(--l1) 1px, transparent 1px) -1px -1px / 12px 12px,
+    #07130d;
+}
+.sci-titulo { margin: 0; font-size: clamp(42px, 6.4vw, 78px); line-height: 0.98; letter-spacing: -0.025em; font-variation-settings: 'opsz' 144; }
+.sci-titulo em { display: block; color: var(--cat); }
+.sci-texto { margin: 22px 0 0; max-width: 44ch; font-size: 17px; color: rgba(243, 235, 221, 0.82); }
+.sci-atalhos { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 18px 0 0; font-weight: 600; font-size: 15px; }
+.sci-atalhos a { display: inline-flex; align-items: center; min-height: 44px; color: var(--cat); text-decoration: underline; text-underline-offset: 4px; }
+#t-novos, #t-estudos { scroll-margin-top: 90px; }
+.wood { margin: 0; min-width: 0; }
+.wood svg { display: block; width: 100%; height: auto; overflow: visible; }
+.wood text { font: 500 12.5px var(--sans); fill: rgba(243, 235, 221, 0.72); font-variant-numeric: tabular-nums; }
+@media (max-width: 600px) { .wood text { font-size: 16.5px; } }
+.wood-eixo path { stroke: color-mix(in srgb, var(--cat) 26%, transparent); stroke-width: 1; fill: none; }
+.wood-eixo .wood-base { stroke: rgba(243, 235, 221, 0.55); }
+.wood-curva { fill: none; stroke: var(--cat); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.wood-pico { stroke: var(--texto); stroke-width: 1; stroke-dasharray: 3 4; opacity: 0.6; }
+.wood-ponto { fill: #07130d; stroke: var(--texto); stroke-width: 2.5; }
+.wood .wood-rotulo { fill: var(--texto); font-weight: 650; }
+.wood figcaption { margin-top: 14px; font-size: 13.5px; line-height: 1.5; color: rgba(243, 235, 221, 0.75); }
+.wood-eq { display: block; margin-bottom: 6px; font: 400 24px/1.4 var(--serif); color: var(--texto); }
+.wood-eq sup { font-size: 0.62em; line-height: 0; }
+@media (min-width: 900px) { .sci-topo { grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 56px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .wood-curva { stroke-dasharray: 1; animation: wood-traco 1500ms var(--ease-in-out) backwards; }
+  .wood-ponto, .wood-rotulo, .wood-pico { animation: wood-surge 400ms ease 1100ms backwards; }
+  @keyframes wood-traco { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes wood-surge { from { opacity: 0; } }
+}
+.card-revista { margin: 0; font-size: 13.5px; color: var(--texto-2); }
+.card-revista cite { font: italic 400 15px var(--serif); color: var(--texto); }
+
+/* cada estudo é uma ficha: resultado e método de um lado, dados e texto do outro */
+.estudos { display: grid; }
+.estudo { display: grid; gap: 22px; min-width: 0; padding: 34px 0; border-bottom: 1px solid var(--linha); }
+.estudo:first-child { padding-top: 10px; }
+.estudo:last-child { border-bottom: 0; }
+.estudo p, .estudo h3, .estudo blockquote, .estudo figure, .estudo dl, .estudo dd { margin: 0; }
+.estudo-tema { font-size: 14.5px; font-weight: 600; color: var(--cat); }
+.estudo-titulo { max-width: 24ch; font: 600 18px/1.35 var(--sans); }
+.estudo-num { display: block; margin: 6px 0; font: 600 clamp(52px, 6vw, 72px)/1 var(--serif); letter-spacing: -0.02em; color: var(--texto); white-space: nowrap; }
+.estudo-ficha { margin-top: 18px !important; font-size: 14px; }
+.estudo-ficha div { display: grid; grid-template-columns: 80px 1fr; gap: 12px; padding: 7px 0; border-top: 1px solid var(--linha); }
+.estudo-ficha dt { color: var(--texto-2); }
+.estudo-corpo { display: grid; gap: 16px; align-content: start; min-width: 0; max-width: 680px; }
+.estudo-graf { display: grid; gap: 10px; margin-bottom: 6px !important; }
+.estudo-graf figcaption { font-size: 14px; font-weight: 600; }
+.barra { display: grid; grid-template-columns: minmax(0, 9.5em) minmax(0, 1fr) 3.6em; gap: 12px; align-items: center; font-size: 14px; }
+.barra-nome { color: var(--texto-2); line-height: 1.25; }
+.barra-trilho { height: 16px; border-left: 1px solid var(--texto-3); background: repeating-linear-gradient(90deg, transparent 0 calc(25% - 1px), var(--linha) calc(25% - 1px) 25%); }
+.barra-trilho i { display: block; height: 100%; background: #6d6860; }
+.barra-valor { font-weight: 650; font-variant-numeric: tabular-nums; }
+.barra:nth-of-type(1) .barra-trilho i { background: var(--cat); }
+.estudo-texto { font-size: 16px; line-height: 1.6; color: rgba(243, 235, 221, 0.82); }
+.estudo-fala { font: italic 400 20px/1.45 var(--serif); color: var(--texto); }
+.estudo-fonte { font-size: 14px; color: var(--texto-2); overflow-wrap: anywhere; }
+.estudo-fonte a { text-decoration: underline; text-underline-offset: 3px; font-variant-numeric: tabular-nums; }
+.estudo-links { display: flex; flex-wrap: wrap; gap: 4px 22px; font-size: 15px; }
+.estudo-links a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--texto-2); }
 .estudo-links a:first-child { color: var(--cat); font-weight: 600; }
 .estudo-links svg { width: 16px; height: 16px; }
+@media (min-width: 860px) { .estudo { grid-template-columns: 300px minmax(0, 1fr); gap: 64px; } }
 @media (hover: hover) { .estudo-links a:hover { color: var(--texto); } }

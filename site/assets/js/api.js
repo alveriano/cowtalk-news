@@ -1,7 +1,7 @@
 // Leitura pública do Supabase (REST). Funciona no navegador e no Node (build).
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
 
-const CAMPOS = 'id,slug,titulo,resumo,categoria,tipo,imagem_url,imagem_alt,imagem_credito,autor,destaque,publicado_em,episodio_url,quadro';
+const CAMPOS = 'id,slug,titulo,resumo,categoria,tipo,imagem_url,imagem_alt,imagem_credito,autor,destaque,publicado_em,episodio_url,quadro,fonte_nome';
 
 async function rest(path) {
   const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: { apikey: SUPABASE_KEY, Accept: 'application/json' } });
