@@ -975,8 +975,8 @@ select.conta-entrada { appearance: auto; }
 .tocador[data-aberto] .tocador-capa { padding: 4px 0 0; border: 0; background: none; }
 @media (hover: hover) { .tocador-link:hover { text-decoration: underline; text-underline-offset: 3px; } .tocador-play:hover .tocador-bola { background: var(--ouro-claro); } }
 
-/* ---------- Último episódio: faixa na página inicial, embaixo do patrocínio ---------- */
-.ultimo { display: grid; grid-template-columns: 112px minmax(0, 1fr) auto; align-items: center; gap: 0 16px; min-height: 124px; margin-top: 16px; padding-right: 14px; overflow: hidden; border: 1px solid var(--linha-forte); border-radius: var(--raio); background: var(--sup); }
+/* ---------- Último episódio: faixa na página inicial, embaixo do destaque ---------- */
+.ultimo { display: grid; grid-template-columns: 112px minmax(0, 1fr) auto; align-items: center; gap: 0 16px; min-height: 124px; margin-top: 36px; padding-right: 14px; overflow: hidden; border: 1px solid var(--linha-forte); border-radius: var(--raio); background: var(--sup); }
 .ultimo-foto { align-self: stretch; contain: size; width: 100%; height: 100%; object-fit: cover; }
 /* capas do Spotify: convidado à direita e texto na metade de baixo; mostra só a metade de cima */
 .ultimo-foto--capa { height: 172%; object-position: 84% 50%; }

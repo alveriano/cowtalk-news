@@ -482,7 +482,7 @@ function blocoCategoria(ctx, c, lista) {
 </section>`;
 }
 
-// faixa do último episódio, embaixo do patrocínio do topo
+// faixa do último episódio, entre o destaque e a seção de episódios
 function faixaUltimoEp(ctx, e) {
   const m = refSpotify(e?.url);
   if (!m) return '';
@@ -537,8 +537,8 @@ export function paginaInicio(ctx, { ultimoEp, destaques, ultimas, episodios, tem
   return `<div class="faixa-data"><span>${esc(hoje)}</span><span class="faixa-slogan">${esc(ctx.config.slogan)}</span></div>
 ${indicadores(ctx)}
 ${faixaPatrocinio(ctx, 'topo')}
-${faixaUltimoEp(ctx, ultimoEp)}
 ${hero}
+${faixaUltimoEp(ctx, ultimoEp)}
 ${eps}
 <section class="secao" aria-labelledby="t-ultimas">
   <div class="secao-topo"><h2 class="secao-titulo" id="t-ultimas">Últimas notícias</h2>${temMais ? `<a class="link-mais" href="${ctx.base}noticias/">Todas as notícias ${ICO.seta}</a>` : ''}</div>
