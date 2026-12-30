@@ -68,6 +68,43 @@ await cp(join(RAIZ, 'site'), DIST, { recursive: true });
   await writeFile(adm, html.replace(/(\.\.\/assets\/(?:css|js)\/[\w-]+\.(?:css|js))"/g, `$1?v=${v}"`));
 }
 
+// ÚLTIMO EPISÓDIO (cartão vertical da página inicial): vem do player público do Spotify a cada build.
+// A foto é copiada para o site, para o navegador do leitor só falar com o Spotify depois do play.
+// Se o Spotify não responder ou mudar de formato, usa o episódio mais novo publicado no site.
+async function ultimoEpisodio() {
+  const show = String(config.spotify || '').match(/\/show\/([A-Za-z0-9]{22})/)?.[1];
+  const noSite = posts.find((p) => p.tipo === 'episodio' && p.episodio_url);
+  const doSite = (p) => ({ titulo: p.titulo, data: p.publicado_em, imagem: p.imagem_url, url: p.episodio_url, slug: p.slug });
+  try {
+    if (!show) throw new Error('sem link do programa nas configurações');
+    const limite = () => ({ signal: AbortSignal.timeout(8000) });
+    const r = await fetch(`https://open.spotify.com/embed/show/${show}`, limite());
+    if (!r.ok) throw new Error(`Spotify ${r.status}`);
+    const dados = (await r.text()).match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/)?.[1];
+    const e = JSON.parse(dados).props.pageProps.state.data.entity;
+    if (e.type !== 'episode' || !/^[A-Za-z0-9]{22}$/.test(e.id) || !e.title) throw new Error('formato inesperado');
+    const url = `https://open.spotify.com/episode/${e.id}`;
+    const min = Math.round((e.duration || 0) / 60000);
+    const materia = posts.find((p) => p.episodio_url?.includes(e.id));
+    if (materia) return { ...doSite(materia), min };
+    const maior = (l) => [...(l || [])].sort((a, b) => b.maxWidth - a.maxWidth)[0]?.url;
+    const foto = maior(e.videoThumbnailImage) || maior(e.relatedEntityCoverArt);
+    let imagem = '';
+    if (foto) {
+      const f = await fetch(foto, limite());
+      if (f.ok && /^image\/jpeg/.test(f.headers.get('content-type') || '')) {
+        imagem = `img/episodio-${e.id}.jpg`;
+        await writeFile(join(DIST, imagem), Buffer.from(await f.arrayBuffer()));
+      }
+    }
+    return { titulo: e.title, data: e.releaseDate?.isoString, imagem, url, min, capa: true };
+  } catch (erro) {
+    console.warn(`Último episódio: usando o do site (${erro.message})`);
+    return noSite ? doSite(noSite) : null;
+  }
+}
+const ultimoEp = await ultimoEpisodio();
+
 // INÍCIO
 const marcados = posts.filter((p) => p.destaque);
 const destaques = (marcados.length ? marcados : posts).slice(0, 4);
@@ -77,7 +114,7 @@ const episodios = posts.filter((p) => p.tipo === 'episodio' && !idsDest.has(p.id
 await salvar('index.html', layout(ctx, {
   pagina: 'inicio', entrada: true,
   corpo: paginaInicio(ctx, {
-    destaques, ultimas: noticias.slice(0, 6), episodios, temMais: noticias.length > 6,
+    ultimoEp, destaques, ultimas: noticias.slice(0, 6), episodios, temMais: noticias.length > 6,
     porCategoria: cats.map((cat) => ({ cat, posts: posts.filter((p) => p.categoria === cat.slug).slice(0, 5) })).filter((c) => c.posts.length),
   }),
   jsonld: { '@context': 'https://schema.org', '@type': 'WebSite', name: config.nome, url: SITE_URL },

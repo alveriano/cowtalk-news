@@ -482,10 +482,32 @@ function blocoCategoria(ctx, c, lista) {
 </section>`;
 }
 
-export function paginaInicio(ctx, { destaques, ultimas, episodios, temMais, porCategoria = [] }) {
+// cartão vertical do último episódio, ao lado da manchete
+function cartaoUltimoEp(ctx, e) {
+  const m = refSpotify(e?.url);
+  if (!m) return '';
+  const src = imgSrc(e.imagem, ctx.base);
+  const titulo = e.slug ? `<a href="${ctx.base}noticia/${esc(e.slug)}/">${esc(e.titulo)}</a>` : esc(e.titulo);
+  return `<section class="ultimo" data-tocador="cartao" aria-labelledby="t-ultimo">
+    ${src ? `<img class="ultimo-foto${e.capa ? ' ultimo-foto--capa' : ''}" src="${esc(src)}" alt="" decoding="async">` : ''}
+    <p class="ultimo-selo">Último episódio</p>
+    <div class="ultimo-corpo">
+      <h2 class="ultimo-titulo" id="t-ultimo">${titulo}</h2>
+      <p class="ultimo-meta">${e.data ? `<time datetime="${esc(e.data)}">${fmtData(e.data)}</time>` : ''}${e.min ? `<span>${Number(e.min)} min</span>` : ''}</p>
+      <button class="tocador-play" type="button" data-spotify="${m[1]}:${m[2]}" data-ev="episodio">
+        <span class="tocador-bola">${ICO.play}</span>
+        <span class="tocador-texto"><strong>Ouvir agora</strong><span>Sem login no Spotify, toca uma prévia</span></span>
+      </button>
+      <p class="ultimo-links"><a class="tocador-link" href="${esc(e.url)}" target="_blank" rel="noopener" data-ev="episodio">${ICO.spotify}<span>Abrir no Spotify</span></a><a href="${ctx.base}episodios/">Todos os episódios</a></p>
+    </div>
+  </section>`;
+}
+
+export function paginaInicio(ctx, { ultimoEp, destaques, ultimas, episodios, temMais, porCategoria = [] }) {
   const [principal, ...lado] = destaques;
   const hoje = hojeExtenso();
-  const hero = principal ? `<section class="hero" data-entrada>
+  const cartaoEp = cartaoUltimoEp(ctx, ultimoEp);
+  const hero = principal ? `<section class="hero${cartaoEp ? ' hero--ep' : ''}" data-entrada>
   <a class="hero-principal" href="${urlPost(ctx, principal)}">
     ${media(ctx, principal, { sizes: '(min-width: 1100px) 60vw, 100vw', eager: true })}
     <div class="hero-texto">
@@ -494,6 +516,7 @@ export function paginaInicio(ctx, { destaques, ultimas, episodios, temMais, porC
       ${principal.resumo ? `<p class="hero-resumo">${esc(principal.resumo)}</p>` : ''}
     </div>
   </a>
+  ${cartaoEp}
   ${lado.length ? `<div class="hero-lado">
     <h2 class="rotulo">Em destaque</h2>
     ${lado.map((p) => `<a class="hero-item" href="${urlPost(ctx, p)}">
