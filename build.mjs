@@ -68,7 +68,7 @@ await cp(join(RAIZ, 'site'), DIST, { recursive: true });
   await writeFile(adm, html.replace(/(\.\.\/assets\/(?:css|js)\/[\w-]+\.(?:css|js))"/g, `$1?v=${v}"`));
 }
 
-// ÚLTIMO EPISÓDIO (cartão vertical da página inicial): vem do player público do Spotify a cada build.
+// ÚLTIMO EPISÓDIO (faixa da página inicial): vem do player público do Spotify a cada build.
 // A foto é copiada para o site, para o navegador do leitor só falar com o Spotify depois do play.
 // Se o Spotify não responder ou mudar de formato, usa o episódio mais novo publicado no site.
 // título todo em maiúsculas vira frase normal; nomes próprios voltam com inicial maiúscula se for assim que aparecem nas matérias

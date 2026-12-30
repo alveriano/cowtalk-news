@@ -482,8 +482,8 @@ function blocoCategoria(ctx, c, lista) {
 </section>`;
 }
 
-// cartão vertical do último episódio, ao lado da manchete
-function cartaoUltimoEp(ctx, e) {
+// faixa do último episódio, embaixo do patrocínio do topo
+function faixaUltimoEp(ctx, e) {
   const m = refSpotify(e?.url);
   if (!m) return '';
   const src = imgSrc(e.imagem, ctx.base);
@@ -491,35 +491,19 @@ function cartaoUltimoEp(ctx, e) {
   return `<section class="ultimo" data-tocador="cartao" aria-labelledby="t-ultimo">
     ${src ? `<img class="ultimo-foto${e.capa ? ' ultimo-foto--capa' : ''}" src="${esc(src)}" alt="" decoding="async">` : ''}
     <div class="ultimo-corpo">
-      <p class="ultimo-selo">Último episódio</p>
+      <p class="ultimo-selo">Último episódio${e.min ? `<span>${Number(e.min)} min</span>` : ''}</p>
       <h2 class="ultimo-titulo" id="t-ultimo">${titulo}</h2>
-      <button class="ultimo-play" type="button" data-spotify="${m[1]}:${m[2]}" data-ev="episodio">
-        <span class="tocador-bola">${ICO.play}</span><strong>Ouvir</strong>${e.min ? `<span class="ultimo-min">${Number(e.min)} min</span>` : ''}
-      </button>
     </div>
+    <button class="ultimo-play" type="button" data-spotify="${m[1]}:${m[2]}" data-ev="episodio"><span class="tocador-bola">${ICO.play}</span><strong>Ouvir</strong></button>
   </section>`;
 }
 
-// número da Science embaixo do cartão do episódio: um estudo por dia, na ordem da lista (o dia vira à meia-noite de Brasília)
 const idEstudo = (e) => `estudo-${slugify(e.tema)}`;
-function numeroScience(ctx) {
-  if (!ESTUDOS.length || !ctx.cats.some(ehScience)) return '';
-  const e = ESTUDOS[Math.floor((Date.now() - 3 * 3600e3) / 86400e3) % ESTUDOS.length];
-  // ao fundo, a curva de lactação da abertura da Science (só desenho)
-  const pts = Array.from({ length: 62 }, (_, i) => { const d = 1 + i * 5; return `${d},${(100 - 2.6 * 17 * d ** 0.2 * Math.exp(-0.004 * d)).toFixed(1)}`; });
-  return `<a class="sci-dia" href="${urlCat(ctx, 'science')}#${idEstudo(e)}">
-    <svg class="sci-dia-curva" viewBox="1 0 305 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="1,100 ${pts.join(' ')} 306,100"/></svg>
-    <strong class="sci-dia-num">${esc(e.numero)}</strong>
-    <span class="sci-dia-texto"><span class="sci-dia-marca">CowTalk <em>Science</em></span>${esc(e.rotulo)}</span>
-    <span class="sci-dia-seta">${ICO.seta}</span>
-  </a>`;
-}
 
 export function paginaInicio(ctx, { ultimoEp, destaques, ultimas, episodios, temMais, porCategoria = [] }) {
   const [principal, ...lado] = destaques;
   const hoje = hojeExtenso();
-  const cartaoEp = cartaoUltimoEp(ctx, ultimoEp);
-  const hero = principal ? `<section class="hero${cartaoEp ? ' hero--ep' : ''}" data-entrada>
+  const hero = principal ? `<section class="hero" data-entrada>
   <a class="hero-principal" href="${urlPost(ctx, principal)}">
     ${media(ctx, principal, { sizes: '(min-width: 1100px) 60vw, 100vw', eager: true })}
     <div class="hero-texto">
@@ -528,7 +512,6 @@ export function paginaInicio(ctx, { ultimoEp, destaques, ultimas, episodios, tem
       ${principal.resumo ? `<p class="hero-resumo">${esc(principal.resumo)}</p>` : ''}
     </div>
   </a>
-  ${cartaoEp}
   ${lado.length ? `<div class="hero-lado">
     <h2 class="rotulo">Em destaque</h2>
     ${lado.map((p) => `<a class="hero-item" href="${urlPost(ctx, p)}">
@@ -536,7 +519,6 @@ export function paginaInicio(ctx, { ultimoEp, destaques, ultimas, episodios, tem
       <div><div class="card-meta">${pill(ctx, p)}</div><h3>${esc(p.titulo)}</h3></div>
     </a>`).join('')}
   </div>` : ''}
-  ${cartaoEp && lado.length ? numeroScience(ctx) : ''}
 </section>` : `<section class="vazio"><h1>${esc(ctx.config.nome)}</h1><p>As primeiras notícias chegam em breve.</p></section>`;
 
   const eps = episodios.length ? `<section class="secao secao--eps" aria-labelledby="t-eps">
@@ -555,6 +537,7 @@ export function paginaInicio(ctx, { ultimoEp, destaques, ultimas, episodios, tem
   return `<div class="faixa-data"><span>${esc(hoje)}</span><span class="faixa-slogan">${esc(ctx.config.slogan)}</span></div>
 ${indicadores(ctx)}
 ${faixaPatrocinio(ctx, 'topo')}
+${faixaUltimoEp(ctx, ultimoEp)}
 ${hero}
 ${eps}
 <section class="secao" aria-labelledby="t-ultimas">

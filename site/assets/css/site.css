@@ -975,75 +975,35 @@ select.conta-entrada { appearance: auto; }
 .tocador[data-aberto] .tocador-capa { padding: 4px 0 0; border: 0; background: none; }
 @media (hover: hover) { .tocador-link:hover { text-decoration: underline; text-underline-offset: 3px; } .tocador-play:hover .tocador-bola { background: var(--ouro-claro); } }
 
-/* ---------- Último episódio: cartão vertical na página inicial ---------- */
-.ultimo { position: relative; isolation: isolate; display: grid; align-items: end; min-width: 0; min-height: 540px; overflow: hidden; border-radius: var(--raio); background: #0b0a09; }
-.ultimo::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to bottom, transparent 38%, rgb(11 10 9 / 0.6) 50%, #0b0a09 64%); box-shadow: inset 0 0 0 1px var(--linha-forte); border-radius: inherit; }
-/* a foto ocupa a parte de cima; capas do Spotify têm o convidado à direita e texto na metade de baixo, que o degradê cobre */
-.ultimo-foto { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
-.ultimo-foto--capa { object-position: 88% 50%; }
-.ultimo-corpo { min-width: 0; padding: 24px; }
-.ultimo-selo { margin: 0 0 10px; font-size: 15px; font-weight: 600; color: var(--ouro); }
-.ultimo-titulo { font-size: clamp(26px, 2.5vw, 32px); line-height: 1.12; letter-spacing: -0.01em; text-wrap: balance; }
-.ultimo-play { display: flex; align-items: center; gap: 14px; width: 100%; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--linha-forte); font-size: 17px; text-align: left; transition: transform 160ms var(--ease-out); }
+/* ---------- Último episódio: faixa na página inicial, embaixo do patrocínio ---------- */
+.ultimo { display: grid; grid-template-columns: 112px minmax(0, 1fr) auto; align-items: center; gap: 0 16px; min-height: 124px; margin-top: 16px; padding-right: 14px; overflow: hidden; border: 1px solid var(--linha-forte); border-radius: var(--raio); background: var(--sup); }
+.ultimo-foto { align-self: stretch; contain: size; width: 100%; height: 100%; object-fit: cover; }
+/* capas do Spotify: convidado à direita e texto na metade de baixo; mostra só a metade de cima */
+.ultimo-foto--capa { height: 172%; object-position: 84% 50%; }
+.ultimo-corpo { min-width: 0; padding: 14px 0; }
+.ultimo-selo { display: flex; flex-wrap: wrap; gap: 0 12px; margin: 0 0 5px; font-size: 14px; font-weight: 600; color: var(--ouro); }
+.ultimo-selo span { font-weight: 400; color: var(--texto-2); }
+.ultimo-titulo { font-size: 18px; line-height: 1.2; text-wrap: balance; }
+.ultimo-play { display: flex; align-items: center; gap: 12px; min-height: 48px; font-size: 16px; transition: transform 160ms var(--ease-out); }
 .ultimo-play strong { font-weight: 650; }
-.ultimo-play:active { transform: scale(0.985); }
+.ultimo-play:active { transform: scale(0.97); }
 .ultimo-play[aria-busy="true"] .tocador-bola { opacity: 0.55; }
-.ultimo-min { margin-left: auto; font-size: 15px; color: var(--texto-2); font-variant-numeric: tabular-nums; }
-.ultimo .tocador-quadro { margin-top: 22px; }
-@media (hover: hover) { .ultimo-titulo a:hover { text-decoration: underline; text-underline-offset: 4px; } .ultimo-play:hover .tocador-bola { background: var(--ouro-claro); } }
-/* celular: faixa baixa, foto à esquerda */
+.ultimo .tocador-bola { width: 48px; height: 48px; }
+.ultimo .tocador-bola .ico { width: 21px; height: 21px; }
 @media (max-width: 699px) {
-  .ultimo { grid-template-columns: 116px minmax(0, 1fr); align-items: stretch; min-height: 0; background: var(--sup); box-shadow: inset 0 0 0 1px var(--linha-forte); }
-  .ultimo::after { display: none; }
-  .ultimo-foto { position: static; z-index: 0; height: 100%; min-height: 0; contain: size; }
-  .ultimo-foto--capa { height: 172%; object-position: 84% 50%; } /* mostra só a metade de cima, sem o texto da arte */
-  .ultimo-corpo { padding: 14px 16px; }
-  .ultimo-selo { margin-bottom: 4px; font-size: 13.5px; }
-  .ultimo-titulo { font-size: 18px; line-height: 1.2; }
-  .ultimo-play { margin-top: 10px; padding-top: 0; border-top: 0; font-size: 15px; gap: 10px; }
-  .ultimo[data-aberto] { grid-template-columns: minmax(0, 1fr); }
+  .ultimo { grid-template-columns: 96px minmax(0, 1fr) auto; gap: 0 12px; }
+  .ultimo-titulo { font-size: 16.5px; }
+  .ultimo-play strong { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ultimo[data-aberto] { grid-template-columns: minmax(0, 1fr); padding: 0 12px 12px; }
   .ultimo[data-aberto] .ultimo-foto { display: none; }
-  .ultimo .tocador-quadro { margin-top: 12px; }
 }
-.ultimo .tocador-bola { width: 44px; height: 44px; }
-.ultimo .tocador-bola .ico { width: 19px; height: 19px; }
-/* tablet e computador: retângulo vertical estreito, ao lado dos destaques */
 @media (min-width: 700px) {
-  .hero--ep { grid-template-columns: minmax(0, 1fr) 236px; gap: 28px; }
-  .hero--ep .hero-principal { grid-column: 1 / -1; }
-  .hero--ep .hero-lado { order: 1; border-left: 0; padding-left: 0; }
-  .hero--ep .ultimo { order: 2; min-height: 420px; }
-  .ultimo-corpo { padding: 16px; }
-  .ultimo-selo { margin-bottom: 6px; font-size: 13.5px; }
-  .ultimo-titulo { font-size: 20px; line-height: 1.18; }
-  .ultimo-play { margin-top: 14px; padding-top: 14px; gap: 11px; font-size: 15px; }
-  .ultimo-min { font-size: 13.5px; }
-  /* o player do Spotify precisa de 300 px de largura: aqui ele é desenhado nesse tamanho e reduzido para 220 */
-  .ultimo .tocador-quadro { width: 220px; height: 111px !important; margin: 14px -8px -8px; }
-  .ultimo .tocador-quadro iframe { width: 300px !important; height: 152px !important; transform: scale(0.7334); transform-origin: 0 0; }
+  .ultimo { grid-template-columns: 190px minmax(0, 1fr) auto; gap: 0 26px; padding-right: 28px; }
+  .ultimo-titulo { font-size: clamp(21px, 2.1vw, 26px); }
+  .ultimo[data-aberto] { grid-template-columns: 190px minmax(0, 1fr) minmax(300px, 440px); padding-right: 12px; }
+  .ultimo .tocador-quadro { margin: 12px 0; }
 }
-@media (min-width: 1100px) {
-  .hero--ep { grid-template-columns: minmax(0, 1fr) 290px 236px; gap: 32px; }
-  .hero--ep .hero-principal { grid-column: auto; align-content: start; }
-  .hero--ep .hero-titulo { font-size: 40px; }
-  .hero--ep .hero-item { grid-template-columns: 84px 1fr; }
-  .hero--ep .hero-item h3 { font-size: 16px; }
-  /* número da Science: faixa que fecha as duas colunas da direita, até o fim da manchete */
-  .hero--ep { grid-template-rows: auto 1fr; row-gap: 24px; }
-  .hero--ep .hero-principal { grid-row: 1 / span 2; }
-  .hero--ep .hero-lado { align-content: space-between; }
-  .sci-dia { order: 3; grid-column: 2 / -1; position: relative; isolation: isolate; display: flex; align-items: center; gap: 22px; min-height: 128px; padding: 18px 22px; overflow: hidden; border-radius: var(--raio); background: #0a6f3e; color: #fbf6ea; transition: transform 160ms var(--ease-out); }
-  .sci-dia:active { transform: scale(0.988); }
-  .sci-dia-curva { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
-  .sci-dia-curva polygon { fill: #085c33; }
-  .sci-dia-num { flex: none; font: 600 68px/1 var(--serif); letter-spacing: -0.03em; font-variation-settings: 'opsz' 40; white-space: nowrap; }
-  .sci-dia-texto { flex: 1; min-width: 0; font-size: 16.5px; font-weight: 550; line-height: 1.3; text-wrap: balance; }
-  .sci-dia-marca { display: block; margin-bottom: 5px; font: 600 16px/1.2 var(--serif); color: #bfe8cf; }
-  .sci-dia-seta { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: #fbf6ea; color: #0a6f3e; transition: transform 200ms var(--ease-out); }
-  .sci-dia-seta .ico { width: 20px; height: 20px; }
-}
-@media (max-width: 1099px) { .sci-dia { display: none; } }
-@media (hover: hover) { .sci-dia:hover .sci-dia-seta { transform: translateX(4px); } }
+@media (hover: hover) { .ultimo-titulo a:hover { text-decoration: underline; text-underline-offset: 4px; } .ultimo-play:hover .tocador-bola { background: var(--ouro-claro); } }
 
 /* ---------- CowTalk Science ---------- */
 /* a Science é impressa: folha clara, tinta escura e verde de tinta, como uma revista científica */

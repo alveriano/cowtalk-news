@@ -448,7 +448,7 @@ function tocadorSpotify() {
     quadro.style.height = `${altura}px`;
     const alvo = document.createElement('div');
     quadro.append(alvo);
-    const trocar = () => { // no cartão da página inicial, o player entra no lugar do botão
+    const trocar = () => { // na faixa da página inicial, o player entra no lugar do botão
       if (caixa.dataset.tocador === 'cartao') b.replaceWith(quadro);
       else { b.remove(); caixa.prepend(quadro); }
       caixa.setAttribute('data-aberto', '');
